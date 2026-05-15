@@ -1,0 +1,5 @@
+{
+  "name": "Aura Creative Studio",
+  "description": "Suite creativa multimodal impulsada por IA para la generación y gestión de marcas, contenidos visuales, audio y video profesional.",
+  "requestFramePermissions": ["microphone", "camera", "geolocation"]
+}

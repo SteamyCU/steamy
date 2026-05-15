@@ -1,0 +1,663 @@
+PROMPT CRÍTICO — Espacio de Trabajo por Marca + UX + Video
+Reestructuración del flujo de trabajo centrado en marca
+Este es el prompt más importante del proyecto hasta ahora. Cambia la arquitectura de la app para que cada marca sea un espacio de trabajo completo y aislado. Pégalo entero en AI Studio en una sola pasada.
+
+
+________________
+
+
+INICIO DEL PROMPT
+Vamos a hacer tres cambios importantes en la app, relacionados entre sí. Son quirúrgicos pero profundos. Sigue exactamente las instrucciones, no reescribas componentes enteros cuando no se pida.
+
+
+________________
+
+
+CAMBIO 1 — ESPACIO DE TRABAJO POR MARCA (el más importante)
+Concepto: cuando el usuario hace click en una tarjeta de marca, debe entrar en un "espacio de trabajo" dedicado a esa marca. Dentro de ese espacio, TODO lo que ve y hace está filtrado/asociado a esa marca: las imágenes que genere, los audios, los videos, el historial, los presets. Como si abriera la carpeta de un cliente en una agencia.
+
+
+La marca activa debe sentirse visualmente: header con su logo y colores, breadcrumb mostrando el nombre, y un panel lateral que muestre el contenido generado para esa marca sin salir del módulo.
+1.1 — Tipos y storage
+En src/types.ts añade:
+
+
+export interface GeneratedAsset {
+
+
+  id: string;
+
+
+  brandId: string | null; // null si es "Global" (sin marca)
+
+
+  type: 'image' | 'video' | 'audio' | 'multimodal';
+
+
+  url: string; // data URL o blob url
+
+
+  thumbnail?: string;
+
+
+  prompt: string;
+
+
+  config: any; // la config con la que se generó (formato, modo, voz, etc.)
+
+
+  module: 'image' | 'video' | 'audio' | 'multimodal';
+
+
+  createdAt: string;
+
+
+}
+1.2 — Store central de assets en App.tsx
+En src/App.tsx:
+
+
+a) Añade un estado global de assets:
+
+
+const [assets, setAssets] = useState<GeneratedAsset[]>(() => {
+
+
+  try { return JSON.parse(localStorage.getItem('cs_assets') || '[]'); }
+
+
+  catch { return []; }
+
+
+});
+
+
+useEffect(() => {
+
+
+  // Guardar solo los últimos 200 para no saturar localStorage
+
+
+  const trimmed = assets.slice(-200);
+
+
+  try { localStorage.setItem('cs_assets', JSON.stringify(trimmed)); }
+
+
+  catch (e) { console.warn('localStorage lleno, considerar migrar a IndexedDB'); }
+
+
+}, [assets]);
+
+
+const addAsset = (asset: Omit<GeneratedAsset, 'id' | 'createdAt'>) => {
+
+
+  const newAsset: GeneratedAsset = {
+
+
+    ...asset,
+
+
+    id: Date.now().toString() + Math.random().toString(36).slice(2,8),
+
+
+    createdAt: new Date().toISOString()
+
+
+  };
+
+
+  setAssets(prev => [...prev, newAsset]);
+
+
+  // Actualizar contadores de la marca
+
+
+  if (asset.brandId) {
+
+
+    setBrands(prev => prev.map(b => {
+
+
+      if (b.id !== asset.brandId) return b;
+
+
+      const stats = { ...b.stats };
+
+
+      if (asset.type === 'image') stats.images = (stats.images || 0) + 1;
+
+
+      if (asset.type === 'video') stats.videos = (stats.videos || 0) + 1;
+
+
+      if (asset.type === 'audio') stats.audios = (stats.audios || 0) + 1;
+
+
+      return { ...b, stats };
+
+
+    }));
+
+
+  }
+
+
+  return newAsset;
+
+
+};
+
+
+const deleteAsset = (id: string) => setAssets(prev => prev.filter(a => a.id !== id));
+
+
+b) Pasa assets, addAsset, deleteAsset como props a los módulos que lo necesiten (Image, Video, Audio, Multimodal).
+
+
+c) Añade un nuevo ModuleType llamado 'brand-workspace' en src/types.ts, y añade al App un manejo nuevo: cuando activeBrandId está definido Y activeModule === 'brand-workspace', renderiza el nuevo componente <BrandWorkspace> (ver 1.3).
+1.3 — Nuevo componente: BrandWorkspace
+Crea src/components/modules/BrandWorkspace.tsx. Este es el "centro de control" de una marca. Layout:
+
+
+Header de la marca (altura 180px):
+
+
+* Fondo: gradiente con los colores primario + secundario de la marca
+* Logo grande a la izquierda (80x80) o inicial de la marca si no hay logo
+* Nombre de la marca en título (texto grande, color blanco o contrastado)
+* Industria debajo en texto más pequeño
+* A la derecha: stats en cards transparentes ("42 imágenes", "8 videos", "15 audios")
+* Botón "✏️ Editar marca" arriba a la derecha
+* Botón "← Volver" arriba a la izquierda que hace setActiveBrandId(null) y navega a home
+
+
+Navegación de módulos dentro de la marca (tabs grandes): Pills/tabs horizontales claramente visibles:
+
+
+* 🎨 Imagen
+* 🎬 Video
+* 🎵 Audio
+* ✨ Multimodal
+* 🖼️ Galería
+* 📋 Historial
+* ⚙️ Brand Kit
+
+
+La pestaña activa se resalta con el color primario de la marca.
+
+
+Contenido (debajo de los tabs): Según la pestaña seleccionada, se renderiza el módulo correspondiente con el contexto de marca inyectado:
+
+
+* Imagen → <ImageModule activeBrand={brand} assets={assets.filter(a => a.brandId === brand.id && a.module === 'image')} addAsset={addAsset} />
+* Video → <VideoModule ... /> igual
+* Audio → <AudioModule ... /> igual
+* Multimodal → <MultimodalModule ... />
+* Galería → un nuevo componente <BrandGallery> que muestra TODOS los assets de esa marca (todos los tipos) en grid, con filtros por tipo (imagen/video/audio), buscador, y click en cada asset abre modal con preview y botones (Descargar, Regenerar con mismos ajustes, Eliminar)
+* Historial → nuevo componente <BrandHistory> con timeline cronológico de las acciones de esa marca
+* Brand Kit → renderiza el formulario de BrandManager en modo edición de esa marca
+
+
+Dentro de cada módulo cuando se está en el workspace de marca: Añade una columna lateral derecha o inferior llamada "Trabajos recientes de [Marca]" que muestra los últimos 6-8 assets generados para esa marca en ese módulo. Así el usuario ve el histórico sin salir de donde está trabajando.
+1.4 — Navegación desde Home
+En HomeModule.tsx, cuando el usuario hace click en una tarjeta de marca:
+
+
+onClick={() => { onSelectBrand(b.id); onNavigate('brand-workspace'); }}
+
+
+En lugar de navegar a 'image' directamente, navega a 'brand-workspace'.
+1.5 — Sidebar principal cuando hay marca activa
+Cuando activeBrandId está definido en el App, el sidebar principal debe mostrar un indicador claro:
+
+
+* En la parte superior del sidebar, debajo del logo "Creator Studio Pro", añade un banner pequeño:
+
+
+[Logo marca] [Nombre marca]    [× salir]
+
+
+* Con fondo tintado del color primario de la marca al 10% de opacidad
+* El "× salir" hace setActiveBrandId(null) y navega a home
+* Los items del sidebar "Imagen", "Video", "Audio", "Multimodal" ahora llevan a brand-workspace con esa pestaña activada, no a los módulos globales
+
+
+Así el usuario siempre sabe "estoy trabajando dentro de Gaos Reforma" o "estoy trabajando en modo global".
+1.6 — Modo Global vs Modo Marca
+Es importante que el usuario pueda trabajar sin marca (modo global) igual que ahora. La distinción:
+
+
+* Modo Global: activeBrandId === null. Se accede desde el sidebar principal cuando no hay marca seleccionada. Los assets generados tienen brandId: null. Se muestran en una "Biblioteca Global" accesible desde el módulo Biblioteca global.
+* Modo Marca: activeBrandId !== null. Se accede haciendo click en una tarjeta de marca. Los assets generados tienen el brandId de esa marca. Se muestran en la galería de esa marca.
+
+
+________________
+
+
+CAMBIO 2 — BOTÓN GENERAR CERCA DEL PROMPT
+Problema actual: el botón "Generar" está en el header superior, lejos del textarea donde se escribe el prompt. El usuario tiene que mover la vista y el cursor arriba cada vez.
+
+
+Solución: añadir botón "Generar" grande, prominente y pegado al prompt, en los módulos:
+2.1 — ImageModule.tsx
+Debajo del textarea del prompt, añade una barra de acciones con:
+
+
+* Botón grande "✨ Generar" con color primario (morado)
+* Chip pequeño con el formato activo (ej: "9:16 Story")
+* Chip pequeño con el modo rápido/avanzado
+* Chip sutil "✨ Aplicando [Nombre marca]" si hay marca activa
+* Si hay imágenes subidas: chip "X imágenes cargadas"
+
+
+El botón debe ser claramente el elemento más llamativo de la zona. Mantén el botón del header superior (por consistencia), pero haz que el principal sea el de abajo.
+
+
+Atajo de teclado: Cmd/Ctrl + Enter dentro del textarea dispara la generación.
+2.2 — VideoModule.tsx
+Igual: debajo del textarea del prompt, botón grande "🎬 Generar Video" en verde (color actual del módulo). Incluye chips con formato, duración, y Brand Kit activo.
+2.3 — AudioModule.tsx
+Igual: debajo del textarea, botón grande "🎵 Generar Audio" en ámbar. Chips con voz seleccionada, acento, velocidad.
+2.4 — MultimodalModule.tsx paso 1
+Debajo del textarea de idea, botón "✨ Generar Guion" para continuar al paso 2.
+
+
+________________
+
+
+CAMBIO 3 — VIDEO MODULE FUNCIONAL
+El módulo de video ahora mismo es un mockup casi completo. Opciones que no funcionan: botones de formato, selector de duración, controles avanzados de cámara. Hazlo funcional:
+3.1 — Estados y lógica
+Añade imports:
+
+
+import { GoogleGenAI } from "@google/genai";
+
+
+import { useState, useRef, useEffect } from "react";
+
+
+import { Loader2, Play, Pause, Download } from "lucide-react";
+
+
+Estados necesarios:
+
+
+const [prompt, setPrompt] = useState('');
+
+
+const [mode, setMode] = useState<'quick' | 'advanced'>('quick');
+
+
+const [format, setFormat] = useState<'9:16' | '16:9' | '1:1'>('9:16');
+
+
+const [duration, setDuration] = useState<4 | 8 | 15>(8);
+
+
+const [cameraMovement, setCameraMovement] = useState('Estática');
+
+
+const [videoStyle, setVideoStyle] = useState('Cinematográfico');
+
+
+const [includeAudio, setIncludeAudio] = useState(false);
+
+
+const [isGenerating, setIsGenerating] = useState(false);
+
+
+const [frames, setFrames] = useState<string[]>([]);
+
+
+const [currentFrame, setCurrentFrame] = useState(0);
+
+
+const [isPlaying, setIsPlaying] = useState(false);
+
+
+const [progress, setProgress] = useState(0);
+
+
+const [progressText, setProgressText] = useState('');
+
+
+const [error, setError] = useState<string | null>(null);
+
+
+const playIntervalRef = useRef<number | null>(null);
+3.2 — handleGenerate (storyboard real)
+Veo no siempre está disponible en cuentas gratis. Implementa v1 como storyboard animado de N frames generados con el modelo de imagen:
+
+
+const handleGenerate = async () => {
+
+
+  if (!prompt.trim()) { setError('Describe la escena'); return; }
+
+
+  setIsGenerating(true); setError(null); setFrames([]);
+
+
+  try {
+
+
+    const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY || '' });
+
+
+    // frameCount proporcional a duración
+
+
+    const frameCount = duration === 4 ? 4 : duration === 8 ? 6 : 10;
+
+
+    const brandStyle = activeBrand?.styleGuide || '';
+
+
+    const cinematic = `Style: ${videoStyle}. Camera: ${cameraMovement}. ${includeAudio ? 'Include sound atmosphere implied visually.' : ''}`;
+
+
+    const results: string[] = [];
+
+
+    for (let i = 0; i < frameCount; i++) {
+
+
+      setProgressText(`Generando frame ${i+1} de ${frameCount}`);
+
+
+      setProgress(((i) / frameCount) * 100);
+
+
+      const framePrompt = `${brandStyle} ${cinematic} Frame ${i+1} of ${frameCount} of a sequence, showing the progression of: ${prompt}. Moment ${i+1}/${frameCount}. Maintain consistent characters, lighting, style and composition across all frames.`;
+
+
+      
+
+
+      let safeFormat: any = format;
+
+
+      if (format === '9:16' || format === '16:9' || format === '1:1') safeFormat = format;
+
+
+      
+
+
+      const res = await ai.models.generateContent({
+
+
+        model: 'gemini-2.5-flash-image-preview',
+
+
+        contents: { parts: [{ text: framePrompt }] },
+
+
+        config: { imageConfig: { aspectRatio: safeFormat } }
+
+
+      });
+
+
+      for (const part of res.candidates?.[0]?.content?.parts || []) {
+
+
+        if (part.inlineData) {
+
+
+          results.push(`data:${part.inlineData.mimeType || 'image/png'};base64,${part.inlineData.data}`);
+
+
+          break;
+
+
+        }
+
+
+      }
+
+
+      setProgress(((i+1) / frameCount) * 100);
+
+
+    }
+
+
+    if (results.length === 0) throw new Error('No se generó ningún frame');
+
+
+    setFrames(results);
+
+
+    setCurrentFrame(0);
+
+
+    
+
+
+    // Guardar en assets si hay addAsset disponible por props
+
+
+    if (addAsset) {
+
+
+      addAsset({
+
+
+        brandId: activeBrand?.id || null,
+
+
+        type: 'video',
+
+
+        url: results[0], // primer frame como thumbnail/preview
+
+
+        thumbnail: results[0],
+
+
+        prompt,
+
+
+        config: { format, duration, cameraMovement, videoStyle, frameCount, frames: results },
+
+
+        module: 'video'
+
+
+      });
+
+
+    }
+
+
+  } catch (e: any) {
+
+
+    console.error(e);
+
+
+    setError(e.message || 'Error generando video');
+
+
+  } finally {
+
+
+    setIsGenerating(false); setProgress(0); setProgressText('');
+
+
+  }
+
+
+};
+3.3 — Reproducción del storyboard
+const togglePlay = () => {
+
+
+  if (isPlaying) {
+
+
+    if (playIntervalRef.current) clearInterval(playIntervalRef.current);
+
+
+    playIntervalRef.current = null;
+
+
+    setIsPlaying(false);
+
+
+  } else {
+
+
+    if (frames.length === 0) return;
+
+
+    const msPerFrame = (duration * 1000) / frames.length;
+
+
+    playIntervalRef.current = window.setInterval(() => {
+
+
+      setCurrentFrame(prev => (prev + 1) % frames.length);
+
+
+    }, msPerFrame);
+
+
+    setIsPlaying(true);
+
+
+  }
+
+
+};
+
+
+useEffect(() => () => { if (playIntervalRef.current) clearInterval(playIntervalRef.current); }, []);
+3.4 — UI conectada
+En el JSX, conecta TODOS los controles que actualmente no funcionan:
+
+
+* Botones de formato (9:16, 16:9, 1:1): onClick={() => setFormat('9:16')} etc. con estado activo visual.
+
+
+* Selector de duración: <select value={duration} onChange={e => setDuration(Number(e.target.value) as any)}> con opciones 4, 8, 15.
+
+
+* Selector de tipo de toma (Cámara & Movimiento): onChange={e => setCameraMovement(e.target.value)} con opciones: Estática, Dolly Zoom, Panorámica (Pan), Travelling, Cámara en mano, Zoom In, Zoom Out.
+
+
+* Añade selector de Estilo: Cinematográfico, Documental, Anuncio publicitario, Social/TikTok, Animación 3D, Ilustración.
+
+
+* Toggle "Audio del Video": onChange={e => setIncludeAudio(e.target.checked)}.
+
+
+* Botón Generar grande debajo del prompt (como en el Cambio 2) con onClick={handleGenerate}, disabled={isGenerating}.
+
+
+* Zona del reproductor: reemplaza el placeholder PlaySquare por render condicional:
+
+
+   * Si frames.length === 0 && !isGenerating: placeholder actual
+   * Si isGenerating: barra de progreso con {progressText} y porcentaje
+   * Si frames.length > 0:
+
+
+<div className="relative w-full aspect-video rounded-2xl overflow-hidden bg-black">
+
+
+  <img src={frames[currentFrame]} className="w-full h-full object-contain" />
+
+
+  <div className="absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-black/80 to-transparent flex items-center space-x-3">
+
+
+    <button onClick={togglePlay} className="p-3 rounded-full bg-white text-black">
+
+
+      {isPlaying ? <Pause className="w-5 h-5"/> : <Play className="w-5 h-5"/>}
+
+
+    </button>
+
+
+    <div className="flex-1 h-1 bg-white/20 rounded-full">
+
+
+      <div className="h-full bg-white rounded-full" style={{width: `${(currentFrame/(frames.length-1))*100}%`}} />
+
+
+    </div>
+
+
+    <span className="text-white text-xs font-mono">{currentFrame+1}/{frames.length}</span>
+
+
+  </div>
+
+
+</div>
+
+
+<div className="mt-4 flex space-x-2 overflow-x-auto">
+
+
+  {frames.map((f, i) => (
+
+
+    <img key={i} src={f} onClick={() => setCurrentFrame(i)} 
+
+
+         className={`h-16 rounded cursor-pointer ${i===currentFrame ? 'ring-2 ring-[#10B981]' : 'opacity-60'}`} />
+
+
+  ))}
+
+
+</div>
+
+
+<div className="mt-3 text-xs text-[#8A8A90]">
+
+
+  💡 Storyboard animado de {frames.length} frames. Generación de video completo en MP4 próximamente.
+
+
+</div>
+
+
+* Error en rojo debajo del botón si error existe.
+3.5 — Formato "4:5" y "2:3"
+Gemini imagen a veces no soporta todos los aspectos. Si se pide 4:5 o 2:3 mapea a '3:4' como fallback. Deja los botones pero con tooltip "Ajustado al soportado más cercano".
+
+
+________________
+
+
+EXTRA — Cosas pequeñas que mejoran mucho
+E1 — Breadcrumb navegable
+El texto "Gaos Reforma › Imagen" del header de cada módulo debe tener "Gaos Reforma" clickable, que lleve al BrandWorkspace (pestaña por defecto galería).
+E2 — Auto-guardado de assets generados
+En ImageModule.tsx, al final de un generate exitoso, llama a addAsset para cada imagen resultante (ya lo estoy haciendo en Video, replica en Image y Audio).
+E3 — Vuelta atrás del navegador
+Añade soporte para hashes en la URL (#/brands/abc123/images) para que el botón "atrás" del navegador funcione. Es opcional pero mejora la sensación de app real.
+
+
+________________
+
+
+REGLAS DE IMPLEMENTACIÓN
+1. No rompas lo que funciona. Los módulos de Imagen (generar, remove objects) ya funcionan — no los reescribas, solo añade lo pedido.
+2. No refactorices de más. Si una función existe y funciona, reutilízala.
+3. Mantén el diseño actual. Colores, tipografía, layout general. Solo añade componentes nuevos donde se pide.
+4. Prueba mental antes de terminar:
+   * ¿Puedo hacer click en Gaos y ver un workspace con su logo y colores arriba?
+   * ¿Dentro de ese workspace, si genero una imagen, la veo en la galería de Gaos y no en la de ToPaquete?
+   * ¿El botón Generar está pegado al prompt y es grande?
+   * ¿Los botones de formato, duración y cámara del video funcionan y cambian el resultado?
+   * ¿Puedo generar un storyboard de 6 frames y verlos animados?
+   * Si sí a todo → listo.
+FIN DEL PROMPT

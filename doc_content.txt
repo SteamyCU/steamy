@@ -1,0 +1,161 @@
+﻿REPORTE DE VERIFICACIÓN — v6 (Saneamiento)
+________________
+
+
+✅ RESULTADO GLOBAL: ÉXITO
+Los 6 fixes se aplicaron correctamente. No hay regresiones detectadas. El código está saneado y la app está lista para pasar a la Etapa 2 — Galería avanzada + Módulos globales.
+
+
+________________
+
+
+VERIFICACIÓN DETALLADA FIX POR FIX
+Fix
+	Estado
+	Verificación
+	1. Variable accent + botones del historial
+	✅ Perfecto
+	BrandWorkspace.tsx líneas 188-205: botón Descargar dispara descarga real con extensión correcta según tipo (.png/.mp4/.wav). Botón Eliminar pide confirmación y usa deleteAsset(asset.id).
+	2. Voces precargadas válidas
+	✅ Perfecto
+	App.tsx línea 28: Gaos → 'Aoede'. Línea 45: ToPaquete → 'Puck'. Demos de voz funcionarán.
+	3. Selector limpio de voces
+	✅ Perfecto
+	BrandManager.tsx: cero ocurrencias de Neural-A/B/C/D/E. Default ahora es 'Aoede'. Mapeos obsoletos eliminados.
+	4. addAsset en remove y enhance
+	✅ Perfecto
+	ImageModule.tsx línea 318 (remove) y 369 (enhance). Las imágenes editadas ahora se guardan en galería e historial.
+	5. Badge en español
+	✅ Perfecto
+	BrandWorkspace.tsx líneas 44-52: mapping completo a Imagen, Video, Audio, Multimodal, Galería, Historial, Brand Kit.
+	6. Galería ordenada por fecha
+	✅ Aplicado
+	BrandWorkspace.tsx línea 98: galería con [...assets].sort(...). Historial línea 162 también ordenado.
+	
+
+________________
+
+
+⚠️ DEUDA TÉCNICA MENOR (no bloqueante)
+Mutación del array en el sort del historial
+BrandWorkspace.tsx línea 162:
+
+
+assets.sort((a,b) => ...)
+
+
+Esto muta el array original que viene de props. En React es un anti-patrón porque puede causar comportamiento errático (React detecta cambios por referencia y arrays mutados pueden saltarse re-renders). En la práctica suele funcionar pero es frágil.
+
+
+Lo correcto sería (idéntico a línea 98):
+
+
+[...assets].sort((a,b) => ...)
+
+
+No es urgente. Si genera bugs en el futuro lo recordamos. Por ahora dejamos el saneamiento como cerrado y pasamos a Etapa 2 (que va a tocar este código y se aprovecha el momento).
+
+
+________________
+
+
+🎯 ESTADO ACTUAL DE LA APP
+Lo que funciona sólido ahora:
+* Wizard completo con 4 asistentes IA (naming, logo, estilo, voz)
+* Dos marcas precargadas con voces válidas
+* Workspace por marca con header, banner del sidebar, navegación
+* Tabs Imagen/Video/Audio/Multimodal funcionales dentro del workspace
+* Galería de marca con preview hover, ordenada por fecha, descarga y eliminar
+* Historial cronológico de marca con cards informativas, botones funcionales
+* Generación de imagen en los 3 modos (generar, quitar objetos, mejorar) — todas se guardan
+* Modo claro/oscuro consistente
+* Indicador "✨ IA asistiendo" en cabecera del wizard
+* Parseo robusto de JSON en los 4 asistentes (no rompe si Gemini devuelve raro)
+Lo que sigue siendo placeholder o falta:
+* Módulos globales (Biblioteca, Actividad, Ajustes) → "en construcción"
+* Filtros en galería (por tipo, formato, fecha, búsqueda)
+* Selección múltiple + acciones en lote
+* "Regenerar con mismos ajustes" desde galería/historial
+* Modal de detalle al hacer click en un asset
+* Widget "Trabajos recientes de [Marca]" dentro de cada módulo
+* Multimodal con pasos 2-5 reales (siguen siendo placeholder)
+* IndexedDB (localStorage saturará a las 30+ assets)
+* Backend proxy para API key
+
+
+________________
+
+
+🚀 LUZ VERDE PARA ETAPA 2
+Tienes la base limpia. Te propongo el siguiente paso:
+
+
+ETAPA 2 — Galería profesional + Módulos globales
+
+
+Lo que voy a meter en el prompt grande:
+
+
+1. Filtros en galería del workspace
+
+
+   * Filtro por tipo (Imagen / Video / Audio / Todos)
+   * Filtro por fecha (Hoy / Última semana / Último mes / Todo)
+   * Buscador por texto del prompt
+   * Vista grid / vista lista (toggle)
+
+
+2. Selección múltiple en galería
+
+
+   * Checkbox en cada card
+   * Barra inferior fija con acciones: Descargar como ZIP, Eliminar selección, Compartir
+   * "Seleccionar todo" / "Deseleccionar"
+
+
+3. Modal de detalle de asset
+
+
+   * Click en card → abre modal con preview grande
+   * Muestra prompt completo, fecha, config, marca asociada
+   * Botones: Descargar, Regenerar con mismos ajustes, Duplicar, Eliminar
+
+
+4. "Regenerar con mismos ajustes"
+
+
+   * Desde modal de detalle o desde historial
+   * Abre el módulo correspondiente con todos los parámetros precargados
+   * El usuario solo tiene que pulsar "Generar" otra vez
+
+
+5. Widget "Trabajos recientes de [Marca]"
+
+
+   * Carrusel horizontal pequeño dentro de los módulos Imagen/Video/Audio
+   * Muestra los últimos 8 assets de la marca activa para ese módulo
+   * Click en uno → carga el prompt y la config en el módulo
+
+
+6. Módulos globales reales
+
+
+   * Biblioteca Global: todos los assets de todas las marcas + modo global (brandId: null), con filtros, badge de marca por asset, mismo modal de detalle
+   * Actividad Global: timeline cronológico transversal, filtro por marca y tipo, "Repetir esta acción"
+   * Ajustes: 3 secciones — Datos (exportar/importar Brand Kits JSON, exportar galería ZIP, limpiar datos), Apariencia (tema, color de acento), API y Proxy (info y campo de API key cuando esté el backend)
+
+
+________________
+
+
+¿AVANZAMOS?
+Si me confirmas, te paso el prompt completo de la Etapa 2 con la misma estrategia que hemos venido usando:
+
+
+* Cambios localizados archivo por archivo
+* Verificaciones explícitas al final
+* No introducir dependencias nuevas si no es necesario
+* Aditivo — sin romper lo que funciona
+
+
+¿Damos el paso a la Etapa 2?

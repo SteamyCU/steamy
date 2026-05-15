@@ -1,0 +1,268 @@
+﻿🔍 AUDITORÍA — BLOQUE 2: REGISTRO DE MARCA
+Wizard de creación/edición de marcas (BrandManager.tsx, 1557 líneas). El bloque más grande y el que tú has identificado como el que más necesita pulido.
+
+
+________________
+
+
+📊 INVENTARIO DEL BLOQUE
+Wizard de 4 pasos:
+
+
+1. Identidad Básica — nombre, industria, descripción + asistente de naming
+2. Identidad Visual — logo + paleta de colores + tipografías + asistente de logo
+3. Estilo & Guía AI — moodboard + guía de estilo generada + asistente de estilo
+4. Voz & Audio — selección de voz + asistente de voz
+
+
+________________
+
+
+🔴 LO QUE FALTA (LO QUE TÚ HAS NOTADO)
+Tienes toda la razón. Faltan datos esenciales que toda agencia necesita y la app actualmente no los tiene:
+Datos de contacto (no existen)
+* ❌ Email principal de la marca
+* ❌ Teléfono / WhatsApp
+* ❌ Sitio web
+* ❌ Dirección física
+Redes sociales (no existen)
+* ❌ Instagram (@usuario)
+* ❌ TikTok (@usuario)
+* ❌ Facebook (URL/handle)
+* ❌ X / Twitter (@usuario)
+* ❌ LinkedIn (URL)
+* ❌ YouTube (canal)
+* ❌ Pinterest (handle)
+* ❌ Threads (@usuario)
+Datos legales/comerciales (no existen)
+* ❌ NIF / CIF
+* ❌ Razón social
+Mercado y operativa (no existen)
+* ❌ Mercado geográfico (España, LATAM, internacional, ciudad específica)
+* ❌ Idiomas en los que opera
+* ❌ Horario de atención al cliente
+Estrategia (no existen)
+* ❌ Hashtags habituales (#cocinaspremium, #reformaslujo)
+* ❌ Keywords/palabras clave
+* ❌ Slogan o claim de la marca
+* ❌ Competidores de referencia
+Equipo (no existe)
+* ❌ Persona de contacto principal en tu agencia que gestiona esa marca
+* ❌ Email del responsable
+
+
+________________
+
+
+🟡 PROBLEMAS DETECTADOS EN EL WIZARD ACTUAL
+Bug 1 — Campos del modelo NO se usan en la UI
+En types.ts el modelo Brand declara:
+
+
+audience: string;       // ← existe en el tipo
+
+
+values: string[];       // ← existe en el tipo
+
+
+Pero no hay UI para editarlos en ningún paso. audience solo se usa dentro del asistente de naming pero no se guarda en draftBrand.audience. values no se usa en absolutamente ningún sitio.
+
+
+Significa que el wizard está perdiendo datos que la propia estructura del proyecto contempla.
+Bug 2 — El asistente de naming pierde sus respuestas al cerrar
+Al abrir el asistente de naming, completas:
+
+
+* Actividad
+* Personalidad (3 palabras)
+* Público
+* Tono
+
+
+Cuando eliges un nombre y se cierra el asistente, toda esa información se pierde. Pero esos datos eran perfectos para rellenar description, audience y values del draftBrand. La app está descartando datos valiosos que el usuario ya escribió.
+Bug 3 — Solo 4 pasos, demasiado denso cada uno
+Cada paso intenta meter mucha información:
+
+
+* Paso 1 mezcla naming + industria + descripción (cuando faltan otros 8 campos)
+* Paso 4 es solo voz/audio sin ningún dato de contacto
+
+
+Reorganización lógica: debería haber al menos 5-6 pasos:
+
+
+1. Identidad básica (nombre, industria, descripción, audiencia, valores)
+
+
+2. Contacto y presencia (email, teléfono, web, redes sociales) ⭐ NUEVO
+
+
+3. Identidad visual (logo + colores + tipografía)
+
+
+4. Estilo & guía AI (moodboard + guía)
+
+
+5. Voz & audio
+
+
+6. Estrategia y mercado (hashtags, competidores, mercado, slogan) ⭐ NUEVO
+Bug 4 — Falta de validación visible
+No hay indicador de "qué falta por completar". En un wizard de 5-6 pasos, deberías ver al final un resumen tipo:
+
+
+"Has completado 4 de 6 secciones. Te falta: Voz & Audio, Estrategia."
+Bug 5 — Imposible saltar al final sin pasar por todo
+Aunque STEPS permite navegar haciendo click en cualquier paso del sidebar, el flujo está diseñado linealmente. Un usuario que solo quiere actualizar una redes social tiene que pasar por todo. Eso se llama fatiga del formulario.
+Bug 6 — Las marcas precargadas (Gaos, ToPaquete) no tienen ninguno de los nuevos datos
+Las dos marcas de ejemplo en App.tsx están definidas con la estructura mínima. Cuando añadamos los nuevos campos, hay que actualizar Gaos y ToPaquete con datos coherentes para que la app se vea poblada y profesional desde el primer arranque.
+Bug 7 — Visual inconsistente en pills/tags
+En el asistente de naming, los pills tienen 2 estilos distintos:
+
+
+* Personality tags: bg-[#7C5CFF] text-white cuando activo
+* Tono pills (línea 1000): bg-white text-black border-transparent cuando activo
+
+
+Cosa pequeña pero le quita pulido al wizard. Toda la app debería tener UN solo estilo de pill activo.
+Bug 8 — No se pueden adjuntar documentos de marca
+Una agencia profesional ya tiene manuales de marca, briefs, presentaciones. Sería natural poder subir PDFs/imágenes como "documentos de referencia" y que la IA los lea para entender mejor la marca. No existe esta funcionalidad.
+
+
+________________
+
+
+🟢 LO QUE FUNCIONA BIEN (no tocar)
+* Asistente de naming con 4 preguntas + IA → muy bien resuelto
+* Asistente de logo con configuración + 3 conceptos
+* Análisis de moodboard con Gemini multimodal
+* Demo de voz con TTS real
+* Extracción de colores del logo (canvas, sin API)
+* Generación de logo con IA
+* Indicador "✨ IA asistiendo" en cabecera
+* Modo claro/oscuro coherente en inputs
+
+
+________________
+
+
+📋 PROPUESTA DE TRABAJO POR FASES
+Reorganizar el wizard de marca de 4 pasos a 6 pasos, añadir todos los campos que faltan, y actualizar las marcas precargadas. Es un cambio grande pero hay que hacerlo en orden para que AI Studio no se sature.
+FASE A — Ampliar el modelo de datos
+Actualizar types.ts con los nuevos campos en la interfaz Brand:
+
+
+* contact: { email, phone, website, address }
+* social: { instagram, tiktok, facebook, twitter, linkedin, youtube, pinterest, threads }
+* legal: { taxId, legalName }
+* market: { regions, languages, businessHours }
+* strategy: { hashtags, keywords, slogan, competitors }
+* team: { manager, managerEmail }
+
+
+Y pre-poblar Gaos y ToPaquete con datos coherentes en App.tsx.
+FASE B — Nuevo Paso 2: Contacto y Presencia Online
+Crear el nuevo paso entre Identidad Básica e Identidad Visual:
+
+
+* Sección de contacto (email, teléfono, web, dirección)
+* Sección de redes sociales con todos los iconos y campos
+* Sección de datos legales (NIF, razón social) — opcional, plegable
+FASE C — Nuevo Paso 6: Estrategia y Mercado
+Crear el último paso del wizard:
+
+
+* Mercado geográfico (chips multi-select)
+* Idiomas (chips)
+* Hashtags habituales (input con tags)
+* Slogan / claim
+* Competidores principales (lista editable)
+* Equipo asignado
+FASE D — Mejoras al Paso 1
+* Añadir UI para editar audience (público objetivo) directamente en el formulario, no solo dentro del asistente
+* Añadir UI para editar values (3-5 valores de marca)
+* Que el asistente de naming, al cerrar, transfiera sus respuestas al draftBrand (descripción y audience)
+FASE E — Mejoras transversales del wizard
+* Resumen al final del wizard ("Has completado X de 6 secciones")
+* Indicador visual en el sidebar de pasos: ✓ verde si completo, ⚠️ ámbar si vacío
+* Unificar estilo de pills/tags en todo el wizard
+FASE F — Documentos de marca (opcional, para versión 2)
+* Sección "Documentos de referencia" donde subir PDFs/imágenes
+* La IA los analiza y los incorpora a la guía de estilo
+
+
+________________
+
+
+🎯 LAS DECISIONES QUE NECESITO QUE TOMES
+Antes de prepararte el prompt definitivo:
+Decisión 1 — ¿Qué fases hacemos y en qué orden?
+Opción a: Hacer todo (FASE A → B → C → D → E) en orden, una fase por sesión. Total: 5 sesiones para cerrar el bloque del registro.
+
+
+Opción b: Hacer las críticas primero (A + B + C) en una sola sesión grande. Las mejoras menores (D, E) las dejamos para una segunda sesión. Total: 2 sesiones.
+
+
+Opción c: Solo añadir los datos que faltan (FASE A + B + C) y dejar D, E, F para más adelante. Total: 1-2 sesiones.
+
+
+Mi recomendación: Opción A. Una fase por sesión, riesgo bajo, fácil de verificar. Pero respeto la decisión.
+Decisión 2 — ¿Qué redes sociales incluimos?
+Te listo todas:
+
+
+* ☑ Instagram (sí seguro)
+* ☑ TikTok (sí seguro)
+* ☑ Facebook (sí seguro)
+* ☑ X / Twitter
+* ☑ LinkedIn
+* ☑ YouTube
+* ☐ Pinterest (¿la incluyes?)
+* ☐ Threads (¿la incluyes?)
+* ☐ Otra (Twitch, Bluesky, Reddit...)
+Decisión 3 — ¿Documentos de marca?
+¿Quieres que tu app permita subir PDFs/imágenes con manuales de marca, briefs, etc., para que la IA los analice? Es funcionalidad potente pero más compleja.
+
+
+* ☐ Sí, hacerlo en la Fase F
+* ☐ No, no por ahora
+Decisión 4 — ¿Cómo quieres ordenar los pasos del wizard?
+Mi propuesta es:
+
+
+1. Identidad Básica (nombre, industria, descripción, audiencia, valores)
+
+
+2. Contacto y Presencia (email, teléfono, web, redes sociales, datos legales)
+
+
+3. Identidad Visual (logo, colores, tipografía)
+
+
+4. Estilo & Guía AI (moodboard, guía)
+
+
+5. Voz & Audio
+
+
+6. Estrategia y Mercado (hashtags, competidores, mercado, slogan)
+
+
+¿Te encaja este orden? ¿Cambiarías algo?
+Decisión 5 — Cosas que tú has notado que no están en mi lista
+Esto es lo más importante. Cuéntame.
+
+
+________________
+
+
+✋ PROCESO
+1. Léete esto (ya está)
+2. Mándame las respuestas a las 5 decisiones, en plan rápido (no hace falta que sea ordenado)
+3. Construyo el prompt definitivo de la primera fase (FASE A: tipos + datos precargados)
+4. AI Studio aplica, mandas ZIP, verifico
+5. Pasamos a FASE B (Contacto y Redes Sociales)
+6. Y así hasta cerrar el Bloque 2 entero
+
+
+¿Te parece este flujo?

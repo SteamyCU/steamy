@@ -1,0 +1,1686 @@
+﻿ETAPA 2 — PARTE B
+Módulos globales: Biblioteca, Actividad, Ajustes
+Cierra los 3 placeholders "Módulo en construcción" del sidebar con módulos reales.
+
+
+Cómo usarlo: copia todo entre INICIO y FIN y pégalo en AI Studio.
+
+
+________________
+
+
+INICIO DEL PROMPT
+Vamos a implementar los 3 módulos globales del sidebar (Biblioteca Global, Actividad, Ajustes) que actualmente muestran "Módulo en construcción". Trabaja sobre los archivos exactos indicados. Reutiliza el AssetDetailModal que ya existe. No introduzcas dependencias nuevas. Mantén el sistema de diseño actual (paleta, tipografía, modo oscuro).
+
+
+________________
+
+
+CAMBIO 1 — Crear el módulo Biblioteca Global
+Archivo nuevo: src/components/modules/LibraryModule.tsx
+
+
+import React, { useState, useMemo } from 'react';
+
+
+import { Search, Filter, Image as ImageIcon, Film, Mic, Grid3x3, List } from 'lucide-react';
+
+
+import { motion } from 'motion/react';
+
+
+import { GeneratedAsset, Brand } from '../../types';
+
+
+import { AssetDetailModal } from '../AssetDetailModal';
+
+
+interface LibraryModuleProps {
+
+
+  brands: Brand[];
+
+
+  assets: GeneratedAsset[];
+
+
+  deleteAsset: (id: string) => void;
+
+
+  onRegenerate: (asset: GeneratedAsset) => void;
+
+
+  onSelectBrand: (brandId: string) => void;
+
+
+  theme: 'dark' | 'light';
+
+
+}
+
+
+export const LibraryModule: React.FC<LibraryModuleProps> = ({ brands, assets, deleteAsset, onRegenerate, onSelectBrand, theme }) => {
+
+
+  const [typeFilter, setTypeFilter] = useState<'all' | 'image' | 'video' | 'audio'>('all');
+
+
+  const [brandFilter, setBrandFilter] = useState<string>('all'); // 'all' | brandId | 'global'
+
+
+  const [dateFilter, setDateFilter] = useState<'all' | 'today' | 'week' | 'month'>('all');
+
+
+  const [search, setSearch] = useState('');
+
+
+  const [view, setView] = useState<'grid' | 'list'>('grid');
+
+
+  const [selectedAsset, setSelectedAsset] = useState<GeneratedAsset | null>(null);
+
+
+  const brandsById = useMemo(() => {
+
+
+    const map: Record<string, Brand> = {};
+
+
+    brands.forEach(b => { map[b.id] = b; });
+
+
+    return map;
+
+
+  }, [brands]);
+
+
+  const filteredAssets = useMemo(() => {
+
+
+    let list = [...assets];
+
+
+    if (typeFilter !== 'all') list = list.filter(a => a.type === typeFilter);
+
+
+    if (brandFilter === 'global') list = list.filter(a => !a.brandId);
+
+
+    else if (brandFilter !== 'all') list = list.filter(a => a.brandId === brandFilter);
+
+
+    if (search.trim()) {
+
+
+      const q = search.toLowerCase();
+
+
+      list = list.filter(a => a.prompt.toLowerCase().includes(q));
+
+
+    }
+
+
+    if (dateFilter !== 'all') {
+
+
+      const now = Date.now();
+
+
+      const ranges: Record<string, number> = { today: 86400000, week: 604800000, month: 2592000000 };
+
+
+      const limit = now - ranges[dateFilter];
+
+
+      list = list.filter(a => new Date(a.createdAt).getTime() >= limit);
+
+
+    }
+
+
+    return list.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+
+
+  }, [assets, typeFilter, brandFilter, dateFilter, search]);
+
+
+  const selectedBrand = selectedAsset?.brandId ? brandsById[selectedAsset.brandId] : undefined;
+
+
+  const Pill = ({ active, onClick, children, icon: Icon }: any) => (
+
+
+    <button onClick={onClick} className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors flex items-center space-x-1.5 ${active ? 'bg-[#7C5CFF] text-white' : 'bg-black/5 dark:bg-white/5 text-[#8A8A90] hover:bg-black/10 dark:hover:bg-white/10'}`}>
+
+
+      {Icon && <Icon className="w-3 h-3" />}
+
+
+      <span>{children}</span>
+
+
+    </button>
+
+
+  );
+
+
+  return (
+
+
+    <div className="flex-1 overflow-y-auto p-8">
+
+
+      <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="max-w-7xl mx-auto space-y-6">
+
+
+        {/* Header */}
+
+
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-[#E5E5E7] dark:border-[#26262A]">
+
+
+          <div>
+
+
+            <h2 className="text-3xl font-bold tracking-tight text-[#09090B] dark:text-[#F5F5F7]">Biblioteca Global</h2>
+
+
+            <p className="text-sm text-[#8A8A90] mt-1">{filteredAssets.length} de {assets.length} recursos en todas tus marcas</p>
+
+
+          </div>
+
+
+          <div className="flex items-center gap-3">
+
+
+            <div className="relative">
+
+
+              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#8A8A90]" />
+
+
+              <input 
+
+
+                type="text" 
+
+
+                value={search} 
+
+
+                onChange={(e) => setSearch(e.target.value)}
+
+
+                placeholder="Buscar por prompt..."
+
+
+                className="pl-9 pr-4 py-2 w-64 bg-white dark:bg-[#141416] border border-[#E5E5E7] dark:border-[#26262A] rounded-lg text-sm text-[#09090B] dark:text-[#F5F5F7] outline-none focus:border-[#7C5CFF]"
+
+
+              />
+
+
+            </div>
+
+
+            <div className="flex bg-white dark:bg-[#141416] border border-[#E5E5E7] dark:border-[#26262A] rounded-lg p-0.5">
+
+
+              <button onClick={() => setView('grid')} className={`p-2 rounded-md transition-colors ${view === 'grid' ? 'bg-[#7C5CFF] text-white' : 'text-[#8A8A90]'}`}>
+
+
+                <Grid3x3 className="w-4 h-4" />
+
+
+              </button>
+
+
+              <button onClick={() => setView('list')} className={`p-2 rounded-md transition-colors ${view === 'list' ? 'bg-[#7C5CFF] text-white' : 'text-[#8A8A90]'}`}>
+
+
+                <List className="w-4 h-4" />
+
+
+              </button>
+
+
+            </div>
+
+
+          </div>
+
+
+        </div>
+
+
+        {/* Filtros */}
+
+
+        <div className="space-y-3">
+
+
+          <div className="flex flex-wrap items-center gap-2">
+
+
+            <span className="text-xs font-bold uppercase tracking-wider text-[#8A8A90] mr-1">Marca</span>
+
+
+            <Pill active={brandFilter === 'all'} onClick={() => setBrandFilter('all')} icon={Filter}>Todas</Pill>
+
+
+            <Pill active={brandFilter === 'global'} onClick={() => setBrandFilter('global')}>Sin marca</Pill>
+
+
+            {brands.map(b => (
+
+
+              <button 
+
+
+                key={b.id} 
+
+
+                onClick={() => setBrandFilter(b.id)} 
+
+
+                className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors flex items-center space-x-1.5 ${brandFilter === b.id ? 'text-white' : 'bg-black/5 dark:bg-white/5 text-[#8A8A90] hover:bg-black/10 dark:hover:bg-white/10'}`}
+
+
+                style={brandFilter === b.id ? { backgroundColor: b.colors.primary } : {}}
+
+
+              >
+
+
+                <span className="w-2 h-2 rounded-full" style={{ backgroundColor: b.colors.primary }}></span>
+
+
+                <span>{b.name}</span>
+
+
+              </button>
+
+
+            ))}
+
+
+          </div>
+
+
+          <div className="flex flex-wrap items-center gap-2">
+
+
+            <span className="text-xs font-bold uppercase tracking-wider text-[#8A8A90] mr-1">Tipo</span>
+
+
+            <Pill active={typeFilter === 'all'} onClick={() => setTypeFilter('all')} icon={Filter}>Todos</Pill>
+
+
+            <Pill active={typeFilter === 'image'} onClick={() => setTypeFilter('image')} icon={ImageIcon}>Imagen</Pill>
+
+
+            <Pill active={typeFilter === 'video'} onClick={() => setTypeFilter('video')} icon={Film}>Video</Pill>
+
+
+            <Pill active={typeFilter === 'audio'} onClick={() => setTypeFilter('audio')} icon={Mic}>Audio</Pill>
+
+
+            <span className="text-xs font-bold uppercase tracking-wider text-[#8A8A90] ml-4 mr-1">Fecha</span>
+
+
+            <Pill active={dateFilter === 'all'} onClick={() => setDateFilter('all')}>Todo</Pill>
+
+
+            <Pill active={dateFilter === 'today'} onClick={() => setDateFilter('today')}>Hoy</Pill>
+
+
+            <Pill active={dateFilter === 'week'} onClick={() => setDateFilter('week')}>Semana</Pill>
+
+
+            <Pill active={dateFilter === 'month'} onClick={() => setDateFilter('month')}>Mes</Pill>
+
+
+          </div>
+
+
+        </div>
+
+
+        {/* Contenido */}
+
+
+        {filteredAssets.length === 0 ? (
+
+
+          <div className="flex flex-col items-center justify-center py-24 text-center">
+
+
+            <ImageIcon className="w-12 h-12 text-[#8A8A90] opacity-20 mb-4" />
+
+
+            <p className="text-[#8A8A90]">{assets.length === 0 ? 'Aún no has generado ningún recurso.' : 'Ningún recurso coincide con los filtros.'}</p>
+
+
+            {(search || typeFilter !== 'all' || dateFilter !== 'all' || brandFilter !== 'all') && (
+
+
+              <button onClick={() => { setSearch(''); setTypeFilter('all'); setDateFilter('all'); setBrandFilter('all'); }} className="mt-3 text-xs font-bold uppercase tracking-wider text-[#7C5CFF] hover:opacity-70">Limpiar filtros</button>
+
+
+            )}
+
+
+          </div>
+
+
+        ) : view === 'grid' ? (
+
+
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
+
+
+            {filteredAssets.map(asset => {
+
+
+              const TypeIcon = asset.type === 'image' ? ImageIcon : asset.type === 'video' ? Film : Mic;
+
+
+              const brand = asset.brandId ? brandsById[asset.brandId] : null;
+
+
+              return (
+
+
+                <button 
+
+
+                  key={asset.id} 
+
+
+                  onClick={() => setSelectedAsset(asset)} 
+
+
+                  className="group relative aspect-square rounded-2xl overflow-hidden border border-[#E5E5E7] dark:border-[#26262A] bg-white dark:bg-[#141416] hover:border-[#7C5CFF] hover:shadow-xl transition-all text-left"
+
+
+                >
+
+
+                  {asset.type === 'image' ? (
+
+
+                    <img src={asset.url} className="w-full h-full object-cover" alt="" />
+
+
+                  ) : (
+
+
+                    <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-[#7C5CFF]/20 to-transparent">
+
+
+                      <TypeIcon className="w-10 h-10 text-[#7C5CFF]" />
+
+
+                    </div>
+
+
+                  )}
+
+
+                  {brand && (
+
+
+                    <div className="absolute top-2 left-2 px-2 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider text-white backdrop-blur" style={{ backgroundColor: `${brand.colors.primary}E6` }}>
+
+
+                      {brand.name}
+
+
+                    </div>
+
+
+                  )}
+
+
+                  <div className="absolute top-2 right-2 px-2 py-0.5 bg-black/70 backdrop-blur rounded text-[9px] font-bold uppercase tracking-wider text-white">
+
+
+                    {asset.type}
+
+
+                  </div>
+
+
+                  <div className="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-black/90 via-black/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity">
+
+
+                    <p className="text-xs text-white line-clamp-2">{asset.prompt}</p>
+
+
+                    <p className="text-[10px] text-white/60 mt-1">{new Date(asset.createdAt).toLocaleDateString('es-ES', {day:'2-digit', month:'short'})}</p>
+
+
+                  </div>
+
+
+                </button>
+
+
+              );
+
+
+            })}
+
+
+          </div>
+
+
+        ) : (
+
+
+          <div className="space-y-2">
+
+
+            {filteredAssets.map(asset => {
+
+
+              const TypeIcon = asset.type === 'image' ? ImageIcon : asset.type === 'video' ? Film : Mic;
+
+
+              const brand = asset.brandId ? brandsById[asset.brandId] : null;
+
+
+              return (
+
+
+                <button 
+
+
+                  key={asset.id} 
+
+
+                  onClick={() => setSelectedAsset(asset)} 
+
+
+                  className="w-full flex items-center space-x-4 p-3 rounded-xl border border-[#E5E5E7] dark:border-[#26262A] bg-white dark:bg-[#141416] hover:border-[#7C5CFF] transition-all text-left"
+
+
+                >
+
+
+                  <div className="w-16 h-16 rounded-lg overflow-hidden flex-shrink-0 bg-black/5 dark:bg-white/5 flex items-center justify-center">
+
+
+                    {asset.type === 'image' ? (
+
+
+                      <img src={asset.url} className="w-full h-full object-cover" alt="" />
+
+
+                    ) : (
+
+
+                      <TypeIcon className="w-6 h-6 text-[#7C5CFF]" />
+
+
+                    )}
+
+
+                  </div>
+
+
+                  <div className="flex-1 min-w-0">
+
+
+                    <p className="text-sm font-medium text-[#09090B] dark:text-[#F5F5F7] truncate">{asset.prompt}</p>
+
+
+                    <div className="flex items-center space-x-3 mt-1">
+
+
+                      {brand && (
+
+
+                        <span className="text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded text-white" style={{ backgroundColor: brand.colors.primary }}>{brand.name}</span>
+
+
+                      )}
+
+
+                      <span className="text-[10px] uppercase font-bold tracking-wider text-[#7C5CFF]">{asset.type}</span>
+
+
+                      <span className="text-[10px] text-[#8A8A90]">{new Date(asset.createdAt).toLocaleString('es-ES', {day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit'})}</span>
+
+
+                    </div>
+
+
+                  </div>
+
+
+                </button>
+
+
+              );
+
+
+            })}
+
+
+          </div>
+
+
+        )}
+
+
+      </motion.div>
+
+
+      <AssetDetailModal 
+
+
+        asset={selectedAsset} 
+
+
+        brand={selectedBrand} 
+
+
+        onClose={() => setSelectedAsset(null)} 
+
+
+        onDelete={deleteAsset} 
+
+
+        onRegenerate={onRegenerate} 
+
+
+      />
+
+
+    </div>
+
+
+  );
+
+
+};
+
+
+________________
+
+
+CAMBIO 2 — Crear el módulo Actividad Global
+Archivo nuevo: src/components/modules/ActivityModule.tsx
+
+
+import React, { useState, useMemo } from 'react';
+
+
+import { Image as ImageIcon, Film, Mic, RotateCw, Filter } from 'lucide-react';
+
+
+import { motion } from 'motion/react';
+
+
+import { GeneratedAsset, Brand } from '../../types';
+
+
+import { AssetDetailModal } from '../AssetDetailModal';
+
+
+interface ActivityModuleProps {
+
+
+  brands: Brand[];
+
+
+  assets: GeneratedAsset[];
+
+
+  deleteAsset: (id: string) => void;
+
+
+  onRegenerate: (asset: GeneratedAsset) => void;
+
+
+  theme: 'dark' | 'light';
+
+
+}
+
+
+export const ActivityModule: React.FC<ActivityModuleProps> = ({ brands, assets, deleteAsset, onRegenerate, theme }) => {
+
+
+  const [brandFilter, setBrandFilter] = useState<string>('all');
+
+
+  const [typeFilter, setTypeFilter] = useState<'all' | 'image' | 'video' | 'audio'>('all');
+
+
+  const [selectedAsset, setSelectedAsset] = useState<GeneratedAsset | null>(null);
+
+
+  const brandsById = useMemo(() => {
+
+
+    const map: Record<string, Brand> = {};
+
+
+    brands.forEach(b => { map[b.id] = b; });
+
+
+    return map;
+
+
+  }, [brands]);
+
+
+  const filtered = useMemo(() => {
+
+
+    let list = [...assets];
+
+
+    if (brandFilter === 'global') list = list.filter(a => !a.brandId);
+
+
+    else if (brandFilter !== 'all') list = list.filter(a => a.brandId === brandFilter);
+
+
+    if (typeFilter !== 'all') list = list.filter(a => a.type === typeFilter);
+
+
+    return list.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+
+
+  }, [assets, brandFilter, typeFilter]);
+
+
+  // Agrupar por día
+
+
+  const grouped = useMemo(() => {
+
+
+    const groups: Record<string, GeneratedAsset[]> = {};
+
+
+    filtered.forEach(asset => {
+
+
+      const d = new Date(asset.createdAt);
+
+
+      const today = new Date();
+
+
+      const yesterday = new Date(today);
+
+
+      yesterday.setDate(today.getDate() - 1);
+
+
+      let key;
+
+
+      if (d.toDateString() === today.toDateString()) key = 'Hoy';
+
+
+      else if (d.toDateString() === yesterday.toDateString()) key = 'Ayer';
+
+
+      else key = d.toLocaleDateString('es-ES', { day: '2-digit', month: 'long', year: 'numeric' });
+
+
+      if (!groups[key]) groups[key] = [];
+
+
+      groups[key].push(asset);
+
+
+    });
+
+
+    return groups;
+
+
+  }, [filtered]);
+
+
+  const Pill = ({ active, onClick, children, color, icon: Icon }: any) => (
+
+
+    <button 
+
+
+      onClick={onClick} 
+
+
+      className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors flex items-center space-x-1.5 ${active ? 'text-white' : 'bg-black/5 dark:bg-white/5 text-[#8A8A90] hover:bg-black/10 dark:hover:bg-white/10'}`}
+
+
+      style={active && color ? { backgroundColor: color } : (active ? { backgroundColor: '#7C5CFF' } : {})}
+
+
+    >
+
+
+      {Icon && <Icon className="w-3 h-3" />}
+
+
+      <span>{children}</span>
+
+
+    </button>
+
+
+  );
+
+
+  const selectedBrand = selectedAsset?.brandId ? brandsById[selectedAsset.brandId] : undefined;
+
+
+  return (
+
+
+    <div className="flex-1 overflow-y-auto p-8">
+
+
+      <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="max-w-4xl mx-auto space-y-6">
+
+
+        <div className="pb-4 border-b border-[#E5E5E7] dark:border-[#26262A]">
+
+
+          <h2 className="text-3xl font-bold tracking-tight text-[#09090B] dark:text-[#F5F5F7]">Actividad</h2>
+
+
+          <p className="text-sm text-[#8A8A90] mt-1">Línea de tiempo cronológica de toda tu actividad de generación</p>
+
+
+        </div>
+
+
+        <div className="flex flex-wrap items-center gap-2">
+
+
+          <span className="text-xs font-bold uppercase tracking-wider text-[#8A8A90] mr-1">Marca</span>
+
+
+          <Pill active={brandFilter === 'all'} onClick={() => setBrandFilter('all')} icon={Filter}>Todas</Pill>
+
+
+          <Pill active={brandFilter === 'global'} onClick={() => setBrandFilter('global')}>Sin marca</Pill>
+
+
+          {brands.map(b => (
+
+
+            <Pill key={b.id} active={brandFilter === b.id} onClick={() => setBrandFilter(b.id)} color={b.colors.primary}>{b.name}</Pill>
+
+
+          ))}
+
+
+          <span className="text-xs font-bold uppercase tracking-wider text-[#8A8A90] ml-4 mr-1">Tipo</span>
+
+
+          <Pill active={typeFilter === 'all'} onClick={() => setTypeFilter('all')}>Todos</Pill>
+
+
+          <Pill active={typeFilter === 'image'} onClick={() => setTypeFilter('image')} icon={ImageIcon}>Imagen</Pill>
+
+
+          <Pill active={typeFilter === 'video'} onClick={() => setTypeFilter('video')} icon={Film}>Video</Pill>
+
+
+          <Pill active={typeFilter === 'audio'} onClick={() => setTypeFilter('audio')} icon={Mic}>Audio</Pill>
+
+
+        </div>
+
+
+        {Object.keys(grouped).length === 0 ? (
+
+
+          <div className="flex flex-col items-center justify-center py-24 text-center">
+
+
+            <p className="text-[#8A8A90]">No hay actividad para mostrar.</p>
+
+
+          </div>
+
+
+        ) : (
+
+
+          <div className="space-y-8">
+
+
+            {Object.entries(grouped).map(([day, dayAssets]) => (
+
+
+              <div key={day}>
+
+
+                <h3 className="text-sm font-bold uppercase tracking-wider text-[#8A8A90] mb-3 sticky top-0 bg-white dark:bg-[#0A0A0B] py-2 z-10">{day}</h3>
+
+
+                <div className="relative border-l border-black/10 dark:border-white/10 ml-4 space-y-4 pb-2">
+
+
+                  {dayAssets.map(asset => {
+
+
+                    const brand = asset.brandId ? brandsById[asset.brandId] : null;
+
+
+                    const Icon = asset.type === 'image' ? ImageIcon : asset.type === 'video' ? Film : Mic;
+
+
+                    return (
+
+
+                      <div 
+
+
+                        key={asset.id}
+
+
+                        onClick={() => setSelectedAsset(asset)}
+
+
+                        className="ml-8 relative group cursor-pointer"
+
+
+                      >
+
+
+                        <div className="absolute -left-[41px] top-2 w-6 h-6 rounded-full border-4 border-white dark:border-[#0A0A0B] flex items-center justify-center" style={{ backgroundColor: brand?.colors.primary || '#7C5CFF' }}>
+
+
+                          <Icon className="w-2.5 h-2.5 text-white" />
+
+
+                        </div>
+
+
+                        <div className="p-4 rounded-xl border border-[#E5E5E7] dark:border-[#26262A] bg-white dark:bg-[#141416] hover:border-[#7C5CFF] transition-all flex items-center space-x-4">
+
+
+                          <div className="w-16 h-16 rounded-lg overflow-hidden flex-shrink-0 bg-black/5 dark:bg-white/5 flex items-center justify-center">
+
+
+                            {asset.type === 'image' ? (
+
+
+                              <img src={asset.url} className="w-full h-full object-cover" alt="" />
+
+
+                            ) : (
+
+
+                              <Icon className="w-6 h-6 text-[#7C5CFF]" />
+
+
+                            )}
+
+
+                          </div>
+
+
+                          <div className="flex-1 min-w-0">
+
+
+                            <div className="flex items-center space-x-2 mb-1">
+
+
+                              <span className="text-[10px] uppercase font-bold tracking-wider text-[#7C5CFF]">{asset.type}</span>
+
+
+                              {brand && (
+
+
+                                <span className="text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded text-white" style={{ backgroundColor: brand.colors.primary }}>{brand.name}</span>
+
+
+                              )}
+
+
+                              <span className="text-[10px] text-[#8A8A90]">{new Date(asset.createdAt).toLocaleTimeString('es-ES', {hour:'2-digit', minute:'2-digit'})}</span>
+
+
+                            </div>
+
+
+                            <p className="text-sm text-[#09090B] dark:text-[#F5F5F7] truncate italic">"{asset.prompt}"</p>
+
+
+                          </div>
+
+
+                          <button 
+
+
+                            onClick={(e) => { e.stopPropagation(); onRegenerate(asset); }} 
+
+
+                            className="opacity-0 group-hover:opacity-100 transition-opacity p-2 rounded-lg bg-[#7C5CFF]/10 hover:bg-[#7C5CFF]/20 text-[#7C5CFF]"
+
+
+                            title="Repetir esta acción"
+
+
+                          >
+
+
+                            <RotateCw className="w-4 h-4" />
+
+
+                          </button>
+
+
+                        </div>
+
+
+                      </div>
+
+
+                    );
+
+
+                  })}
+
+
+                </div>
+
+
+              </div>
+
+
+            ))}
+
+
+          </div>
+
+
+        )}
+
+
+      </motion.div>
+
+
+      <AssetDetailModal 
+
+
+        asset={selectedAsset} 
+
+
+        brand={selectedBrand} 
+
+
+        onClose={() => setSelectedAsset(null)} 
+
+
+        onDelete={deleteAsset} 
+
+
+        onRegenerate={onRegenerate} 
+
+
+      />
+
+
+    </div>
+
+
+  );
+
+
+};
+
+
+________________
+
+
+CAMBIO 3 — Crear el módulo Ajustes
+Archivo nuevo: src/components/modules/SettingsModule.tsx
+
+
+import React, { useRef } from 'react';
+
+
+import { Sun, Moon, Download, Upload, Trash2, Database, Palette, Info, AlertTriangle } from 'lucide-react';
+
+
+import { motion } from 'motion/react';
+
+
+import { Brand, GeneratedAsset } from '../../types';
+
+
+interface SettingsModuleProps {
+
+
+  theme: 'dark' | 'light';
+
+
+  toggleTheme: () => void;
+
+
+  brands: Brand[];
+
+
+  setBrands: (brands: Brand[]) => void;
+
+
+  assets: GeneratedAsset[];
+
+
+  clearAllData: () => void;
+
+
+}
+
+
+export const SettingsModule: React.FC<SettingsModuleProps> = ({ theme, toggleTheme, brands, setBrands, assets, clearAllData }) => {
+
+
+  const importInputRef = useRef<HTMLInputElement>(null);
+
+
+  const exportBrandKits = () => {
+
+
+    const data = JSON.stringify(brands, null, 2);
+
+
+    const blob = new Blob([data], { type: 'application/json' });
+
+
+    const url = URL.createObjectURL(blob);
+
+
+    const a = document.createElement('a');
+
+
+    a.href = url;
+
+
+    a.download = `brand-kits-${new Date().toISOString().slice(0,10)}.json`;
+
+
+    a.click();
+
+
+    URL.revokeObjectURL(url);
+
+
+  };
+
+
+  const importBrandKits = (e: React.ChangeEvent<HTMLInputElement>) => {
+
+
+    const file = e.target.files?.[0];
+
+
+    if (!file) return;
+
+
+    const reader = new FileReader();
+
+
+    reader.onload = (ev) => {
+
+
+      try {
+
+
+        const data = JSON.parse(ev.target?.result as string);
+
+
+        if (!Array.isArray(data)) throw new Error('Formato inválido');
+
+
+        const valid = data.filter(b => b.id && b.name && b.colors);
+
+
+        if (valid.length === 0) throw new Error('Ninguna marca válida');
+
+
+        if (confirm(`¿Importar ${valid.length} marca(s)? Las marcas con el mismo ID serán reemplazadas.`)) {
+
+
+          const ids = new Set(valid.map(b => b.id));
+
+
+          const merged = [...brands.filter(b => !ids.has(b.id)), ...valid];
+
+
+          setBrands(merged);
+
+
+          alert(`Se importaron ${valid.length} marca(s).`);
+
+
+        }
+
+
+      } catch (err: any) {
+
+
+        alert(`Error importando: ${err.message}`);
+
+
+      }
+
+
+    };
+
+
+    reader.readAsText(file);
+
+
+    if (importInputRef.current) importInputRef.current.value = '';
+
+
+  };
+
+
+  const handleClearData = () => {
+
+
+    const total = assets.length + brands.length;
+
+
+    if (!confirm(`⚠️ Esto eliminará ${brands.length} marca(s) y ${assets.length} recurso(s) generado(s). Esta acción NO se puede deshacer. ¿Continuar?`)) return;
+
+
+    if (!confirm('Última confirmación: ¿estás seguro de eliminar todos los datos?')) return;
+
+
+    clearAllData();
+
+
+    alert('Todos los datos han sido eliminados.');
+
+
+  };
+
+
+  const Section = ({ title, icon: Icon, children }: any) => (
+
+
+    <div className="bg-white dark:bg-[#141416] border border-[#E5E5E7] dark:border-[#26262A] rounded-2xl p-6 space-y-4">
+
+
+      <div className="flex items-center space-x-3 pb-3 border-b border-[#E5E5E7] dark:border-[#26262A]">
+
+
+        <Icon className="w-5 h-5 text-[#7C5CFF]" />
+
+
+        <h3 className="text-lg font-bold text-[#09090B] dark:text-[#F5F5F7]">{title}</h3>
+
+
+      </div>
+
+
+      {children}
+
+
+    </div>
+
+
+  );
+
+
+  const Row = ({ label, description, children }: any) => (
+
+
+    <div className="flex items-start justify-between gap-4 py-2">
+
+
+      <div className="flex-1 min-w-0">
+
+
+        <p className="text-sm font-medium text-[#09090B] dark:text-[#F5F5F7]">{label}</p>
+
+
+        {description && <p className="text-xs text-[#8A8A90] mt-0.5">{description}</p>}
+
+
+      </div>
+
+
+      <div className="flex-shrink-0">{children}</div>
+
+
+    </div>
+
+
+  );
+
+
+  return (
+
+
+    <div className="flex-1 overflow-y-auto p-8">
+
+
+      <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="max-w-3xl mx-auto space-y-6">
+
+
+        <div className="pb-4 border-b border-[#E5E5E7] dark:border-[#26262A]">
+
+
+          <h2 className="text-3xl font-bold tracking-tight text-[#09090B] dark:text-[#F5F5F7]">Ajustes</h2>
+
+
+          <p className="text-sm text-[#8A8A90] mt-1">Configuración general de Creator Studio Pro</p>
+
+
+        </div>
+
+
+        <Section title="Apariencia" icon={Palette}>
+
+
+          <Row label="Tema" description="Modo claro u oscuro de la interfaz">
+
+
+            <button 
+
+
+              onClick={toggleTheme} 
+
+
+              className="flex items-center space-x-2 px-3 py-2 rounded-lg bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10 text-sm text-[#09090B] dark:text-[#F5F5F7] font-medium"
+
+
+            >
+
+
+              {theme === 'dark' ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
+
+
+              <span>{theme === 'dark' ? 'Oscuro' : 'Claro'}</span>
+
+
+            </button>
+
+
+          </Row>
+
+
+        </Section>
+
+
+        <Section title="Datos" icon={Database}>
+
+
+          <Row label="Exportar Brand Kits" description="Descarga todas tus marcas como archivo JSON">
+
+
+            <button 
+
+
+              onClick={exportBrandKits} 
+
+
+              className="flex items-center space-x-2 px-3 py-2 rounded-lg bg-[#7C5CFF]/10 hover:bg-[#7C5CFF]/20 text-[#7C5CFF] text-sm font-medium"
+
+
+            >
+
+
+              <Download className="w-4 h-4" />
+
+
+              <span>Exportar ({brands.length})</span>
+
+
+            </button>
+
+
+          </Row>
+
+
+          <Row label="Importar Brand Kits" description="Restaura marcas desde un archivo JSON exportado anteriormente">
+
+
+            <input ref={importInputRef} type="file" accept=".json,application/json" onChange={importBrandKits} className="hidden" />
+
+
+            <button 
+
+
+              onClick={() => importInputRef.current?.click()} 
+
+
+              className="flex items-center space-x-2 px-3 py-2 rounded-lg bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10 text-sm text-[#09090B] dark:text-[#F5F5F7] font-medium"
+
+
+            >
+
+
+              <Upload className="w-4 h-4" />
+
+
+              <span>Importar</span>
+
+
+            </button>
+
+
+          </Row>
+
+
+          <div className="pt-4 mt-4 border-t border-[#E5E5E7] dark:border-[#26262A]">
+
+
+            <div className="flex items-start space-x-3 p-4 rounded-xl bg-red-500/5 border border-red-500/20">
+
+
+              <AlertTriangle className="w-5 h-5 text-red-500 flex-shrink-0 mt-0.5" />
+
+
+              <div className="flex-1">
+
+
+                <p className="text-sm font-bold text-red-500">Zona peligrosa</p>
+
+
+                <p className="text-xs text-[#8A8A90] mt-1">Eliminar todos los datos borrará marcas, recursos generados, galería e historial. Esta acción no se puede deshacer.</p>
+
+
+                <button 
+
+
+                  onClick={handleClearData} 
+
+
+                  className="mt-3 flex items-center space-x-2 px-3 py-2 rounded-lg bg-red-500 hover:bg-red-600 text-white text-sm font-bold"
+
+
+                >
+
+
+                  <Trash2 className="w-4 h-4" />
+
+
+                  <span>Eliminar todos los datos</span>
+
+
+                </button>
+
+
+              </div>
+
+
+            </div>
+
+
+          </div>
+
+
+        </Section>
+
+
+        <Section title="Información" icon={Info}>
+
+
+          <div className="space-y-2 text-sm">
+
+
+            <Row label="Marcas registradas">
+
+
+              <span className="text-[#8A8A90]">{brands.length}</span>
+
+
+            </Row>
+
+
+            <Row label="Recursos generados">
+
+
+              <span className="text-[#8A8A90]">{assets.length}</span>
+
+
+            </Row>
+
+
+            <Row label="Almacenamiento">
+
+
+              <span className="text-[#8A8A90]">localStorage del navegador</span>
+
+
+            </Row>
+
+
+            <Row label="Versión">
+
+
+              <span className="text-[#8A8A90]">Creator Studio Pro · v0.9</span>
+
+
+            </Row>
+
+
+          </div>
+
+
+        </Section>
+
+
+      </motion.div>
+
+
+    </div>
+
+
+  );
+
+
+};
+
+
+________________
+
+
+CAMBIO 4 — Conectar los nuevos módulos en App.tsx
+Archivo: src/App.tsx
+4.1 — Añadir imports al inicio
+Justo después de los imports existentes de los módulos, añade:
+
+
+import { LibraryModule } from './components/modules/LibraryModule';
+
+
+import { ActivityModule } from './components/modules/ActivityModule';
+
+
+import { SettingsModule } from './components/modules/SettingsModule';
+4.2 — Añadir función clearAllData
+Junto a las otras funciones de manejo (cerca de addAsset y deleteAsset), añade:
+
+
+const clearAllData = () => {
+
+
+  setAssets([]);
+
+
+  setBrands([]);
+
+
+  setActiveBrandId(null);
+
+
+  setActiveModule('home');
+
+
+  try {
+
+
+    localStorage.removeItem('cs_assets');
+
+
+    localStorage.removeItem('cs_brands');
+
+
+  } catch {}
+
+
+};
+4.3 — Reemplazar el placeholder
+Localiza el bloque (línea aprox. 344):
+
+
+{/* Placeholder for others */}
+
+
+{['library', 'history', 'settings'].includes(activeModule) && (
+
+
+  <div className="flex-1 flex items-center justify-center flex-col space-y-4">
+
+
+    <Sparkles className={`w-12 h-12 ${textSec} animate-pulse`} />
+
+
+    <h2 className="text-2xl font-light">Módulo en construcción</h2>
+
+
+    <p className={`${textSec}`}>El módulo de {activeModule} estará disponible pronto.</p>
+
+
+  </div>
+
+
+)}
+
+
+Reemplázalo por:
+
+
+{activeModule === 'library' && (
+
+
+  <LibraryModule 
+
+
+    brands={brands} 
+
+
+    assets={assets} 
+
+
+    deleteAsset={deleteAsset} 
+
+
+    onRegenerate={handleRegenerate}
+
+
+    onSelectBrand={(id) => { setActiveBrandId(id); setActiveModule('brand-workspace'); }}
+
+
+    theme={theme}
+
+
+  />
+
+
+)}
+
+
+{activeModule === 'history' && (
+
+
+  <ActivityModule 
+
+
+    brands={brands} 
+
+
+    assets={assets} 
+
+
+    deleteAsset={deleteAsset} 
+
+
+    onRegenerate={handleRegenerate}
+
+
+    theme={theme}
+
+
+  />
+
+
+)}
+
+
+{activeModule === 'settings' && (
+
+
+  <SettingsModule 
+
+
+    theme={theme} 
+
+
+    toggleTheme={toggleTheme} 
+
+
+    brands={brands} 
+
+
+    setBrands={setBrands}
+
+
+    assets={assets}
+
+
+    clearAllData={clearAllData}
+
+
+  />
+
+
+)}
+
+
+________________
+
+
+VERIFICACIÓN AL TERMINAR
+* Sidebar → "Biblioteca Global" abre la biblioteca con todos los assets de todas las marcas.
+* Filtros por Marca, Tipo y Fecha funcionan en la biblioteca.
+* Buscador filtra en tiempo real.
+* Toggle Grid/Lista cambia la vista.
+* Cada thumbnail muestra el badge de marca con el color de esa marca.
+* Click en asset abre el AssetDetailModal y permite "Regenerar con mismos ajustes" llevando a la marca y módulo correctos.
+* Sidebar → "Actividad" abre la timeline cronológica agrupada por día (Hoy, Ayer, fechas).
+* Filtros por marca y tipo funcionan en Actividad.
+* Botón "Repetir esta acción" (icono RotateCw) aparece al hacer hover y dispara la regeneración.
+* Sidebar → "Ajustes" abre el módulo con 3 secciones: Apariencia, Datos, Información.
+* Toggle de tema funciona desde Ajustes.
+* Botón "Exportar Brand Kits" descarga JSON.
+* Botón "Importar Brand Kits" acepta el JSON exportado y restaura las marcas.
+* Botón "Eliminar todos los datos" pide doble confirmación y limpia todo.
+* La sección "Información" muestra contadores de marcas y recursos.
+
+
+No toques ninguna otra parte del código. No introduzcas dependencias nuevas. Mantén el sistema de diseño existente.
+FIN DEL PROMPT

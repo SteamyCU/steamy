@@ -1,11 +1,33 @@
-<div align="center">
+# Brand AI Platform
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+This is a full-stack platform built with React, Vite, and an Express backend to proxy Google Gen AI API calls securely.
 
-  <h1>Built with AI Studio</h2>
+## First Time Setup
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+1. Copy `.env.example` to `.env` and fill in your Gemini API Key:
+   ```bash
+   cp .env.example .env
+   ```
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+2. Install dependencies:
+   ```bash
+   npm install
+   ```
 
-</div>
+## Development
+
+Since this project uses an Express backend server and Vite middleware, start the dev environment using the unified `npm run dev` script:
+
+```bash
+npm run dev
+```
+
+The application will start on `http://localhost:3000`.
+
+## Production Build
+
+To build the static files and run them from the express server:
+```bash
+npm run build
+npm run start
+```

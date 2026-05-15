@@ -1,0 +1,161 @@
+﻿🔍 AUDITORÍA — BLOQUE 1: HOME
+Pantalla principal de inicio (HomeModule.tsx). Lo que ve el usuario al abrir la app o al pulsar "Inicio" en el sidebar.
+
+
+________________
+
+
+📊 INVENTARIO DEL BLOQUE
+Archivo: src/components/modules/HomeModule.tsx (103 líneas)
+
+
+Lo que hay:
+
+
+1. Saludo "Buenos días, Creador" + subtítulo
+2. Sección "Actividades principales" con 4 tarjetas (Imagen / Video / Audio / Multimodal)
+3. Sección "Tus marcas" con grid de marcas + tarjeta "+ Nueva marca"
+
+
+________________
+
+
+🐛 PROBLEMAS DETECTADOS DESDE EL CÓDIGO
+🔴 Bug 1 — Las tarjetas de actividades llevan al lugar equivocado
+Las 4 tarjetas (Imagen / Video / Audio / Multimodal) llaman a onNavigate(mod.id) que va a los módulos globales sin marca.
+
+
+Problema: el usuario hace click en "Imagen" desde Home, llega al módulo de imagen vacío sin contexto de marca, sin Brand Kit aplicado, sin galería propia. Eso choca con todo el flujo de la app que está pensado por marcas.
+
+
+Lo correcto sería: que estas tarjetas pidan al usuario elegir una marca primero, o que lleven directamente al workspace de la marca activa si la hay. Hoy no hay esa lógica.
+🔴 Bug 2 — Clase CSS contradictoria en las tarjetas de actividades
+Línea 33:
+
+
+className="bg-[#141416] dark:bg-[#141416] bg-white border ..."
+
+
+Tiene TRES bg- simultáneos: bg-[#141416] + dark:bg-[#141416] + bg-white. El navegador resuelve esto aplicando el último (bg-white) — resultado: las tarjetas siempre tienen fondo blanco, incluso en modo oscuro.
+
+
+Es un bug visual real. En modo oscuro de la app, las 4 tarjetas se ven como islas blancas que no encajan con el resto.
+🟡 Bug 3 — "Buenos días" siempre, sea la hora que sea
+Línea 16: <h1>Buenos días, Creador</h1>
+
+
+Texto hardcoded. A las 10 de la noche dice "Buenos días". Y siempre te llama "Creador".
+
+
+Mejora:
+
+
+* "Buenos días" / "Buenas tardes" / "Buenas noches" según la hora
+* Si tenemos nombre del usuario, llamarlo por su nombre. Si no, "Creador" como fallback (pero hoy no hay sistema de usuario, así que todo el mundo es "Creador")
+🟡 Bug 4 — Subtítulo miente
+Línea 17: "Aquí está el resumen de tu actividad reciente."
+
+
+Pero no hay ningún resumen de actividad reciente en la pantalla. Solo hay las 4 tarjetas de módulos y el grid de marcas. El subtítulo promete algo que no entrega.
+
+
+Dos formas de arreglar:
+
+
+* Opción A: cambiar el texto a algo que sí refleje lo que hay ("Tu espacio de trabajo creativo")
+* Opción B: añadir un widget de actividad reciente (los últimos 5-8 assets generados con sus marcas) — es lo que el subtítulo promete.
+
+
+Opción B es claramente mejor y es la que hace que la home cobre sentido como "panel de control".
+🟡 Bug 5 — Falta acceso rápido a módulos globales
+El sidebar tiene Biblioteca Global, Actividad y Ajustes, pero la home no hace nada con ellos. Una home pro suele tener:
+
+
+* Stats globales: "Total recursos generados", "Marcas activas", etc.
+* Acceso rápido a la Biblioteca
+🟢 Cosa menor — La sección "Actividades principales" está mal nombrada
+"Actividades principales" suena raro. Mejor sería "Crear" o "Generar" (más directo, menos formal).
+🟢 Cosa menor — Falta indicador de marca activa
+Si tienes una marca activa en el sidebar (banner visible), pero al volver a Home no se nota nada. Estaría bien que la home muestre algo tipo "Trabajando ahora en Gaos Reforma" si hay marca activa, con accesos rápidos a sus módulos.
+
+
+________________
+
+
+🎯 LO QUE VOY A PROPONER PARA EL PROMPT DE FIX
+Antes de mandarte el prompt, quiero que tú añadas a esta lista lo que TÚ veas que falta o se siente raro al usar la home. Haz click en todo, prueba flujos, anota.
+
+
+Algunas preguntas para ayudarte a notar:
+
+
+1. ¿El saludo se siente acogedor o frío?
+2. ¿Falta información que tú esperarías ver al entrar (contadores, últimas piezas, accesos rápidos)?
+3. ¿Las 4 tarjetas de Imagen/Video/Audio/Multimodal son útiles desde aquí o las pondrías en otro sitio?
+4. ¿El orden actual (saludo → módulos → marcas) es el correcto, o pondrías marcas primero?
+5. ¿Qué echas en falta cuando abres la app por primera vez del día?
+6. ¿Hay algún botón que pulsas y no te lleva a donde esperabas?
+
+
+________________
+
+
+📋 LISTA PROVISIONAL DE FIXES PARA EL BLOQUE 1
+Una vez sumes lo tuyo, esto sería el plan:
+
+
+A. Bug visual del bg triple → 1 línea
+
+
+B. Saludo dinámico por hora → 5 líneas  
+
+
+C. Resolver el subtítulo: añadir widget de actividad reciente → 30 líneas
+
+
+D. Stats globales en cabecera (recursos generados, marcas activas) → 20 líneas
+
+
+E. Indicador de marca activa si la hay → 15 líneas
+
+
+F. Decidir qué hacer con las 4 tarjetas de módulos (quitarlas, llevarlas al workspace de la marca activa, o pedir marca al pulsarlas) → depende de tu decisión
+
+
+G. Renombrar "Actividades principales" → 1 línea
+
+
+________________
+
+
+🤔 LAS DECISIONES QUE NECESITO QUE TOMES
+Para construir el prompt definitivo del Bloque 1, necesito tu opinión sobre:
+Decisión 1 — Las 4 tarjetas (Imagen/Video/Audio/Multimodal) en la home
+* Opción a: Las quito de la home (se accede desde el workspace de cada marca)
+* Opción b: Las dejo y al pulsar fuerzan elegir marca primero
+* Opción c: Las dejo y van al "modo global sin marca" (como ahora)
+* Opción d: Las dejo pero solo si hay marca activa (si no, no se muestran)
+Decisión 2 — Widget de actividad reciente
+* Opción a: Sí, añadir grid horizontal con últimos 8 recursos generados (con badge de marca)
+* Opción b: No, dejar la home más sobria
+Decisión 3 — Stats globales arriba
+* Opción a: Sí, una fila con 3-4 contadores (Marcas: X · Recursos: Y · Esta semana: Z)
+* Opción b: No
+Decisión 4 — Saludo
+* ¿Quieres "Buenos días/tardes/noches" + nombre genérico "Creador" por ahora?
+* ¿O algo más neutro tipo "Tu espacio de trabajo"?
+Decisión 5 — Cuáles de los problemas que TÚ has notado en la home no están en mi lista
+________________
+
+
+✋ PROCESO QUE PROPONGO
+1. Léete esto y úsala unos minutos
+2. Mándame:
+   * Tus respuestas a las 5 decisiones
+   * Cualquier cosa adicional que tú notes y no esté en mi lista
+3. Yo construyo el prompt definitivo del Bloque 1 con todo
+4. Pegas en AI Studio, mandas ZIP, verifico
+5. Pasamos al Bloque 2 (Registro de marca) que es el que tú has identificado como el que más falta tiene
+
+
+¿Te parece este flujo? Si te encaja, dame tus respuestas y arrancamos.

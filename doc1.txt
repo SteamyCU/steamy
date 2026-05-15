@@ -1,0 +1,393 @@
+PROMPT PARA GOOGLE AI STUDIO — v2
+Plataforma de Marketing Multimodal con Gestor de Marcas
+INSTRUCCIONES: Copia todo el contenido entre "INICIO DEL PROMPT" y "FIN DEL PROMPT" y pégalo en Google AI Studio como instrucción para generar la aplicación.
+
+
+________________
+
+
+INICIO DEL PROMPT
+Construye una aplicación web profesional de marketing llamada "Creator Studio" (o similar) pensada para agencias y creadores de contenido. Es una plataforma multimodal (imagen, video, audio) con gestión completa de marcas que el propio usuario puede configurar sin tocar código.
+
+
+La aplicación funciona 100% en navegador, es responsive (móvil + escritorio) y usa Google Generative AI (Gemini para imagen, Veo para video, TTS / modelos de audio disponibles).
+
+
+________________
+
+
+FILOSOFÍA DE PRODUCTO
+* El usuario es dueño total de sus marcas: puede añadir, editar y eliminar marcas desde la interfaz, sin código.
+* Tres capacidades enlazadas: imagen, video y audio trabajan juntas, no por separado.
+* Flujo rápido en 2 niveles: home con acceso directo a todo, y espacios de marca para trabajo profesional.
+
+
+________________
+
+
+ARQUITECTURA DE NAVEGACIÓN
+3 pantallas principales:
+
+
+1. Home — pantalla de entrada con actividades y marcas
+2. Espacio de marca — al hacer clic en una marca
+3. Gestor de marca (añadir/editar) — flujo de configuración de una marca
+
+
+________________
+
+
+PANTALLA 1: HOME
+Se divide en dos secciones claras:
+SECCIÓN A — "⚡ Actividades principales"
+Cuatro tarjetas grandes como pilares de la plataforma. Cada una abre un panel de trabajo sin salir de la home:
+
+
+1. 🎨 Imagen
+
+
+   * Crear imagen desde texto
+   * Mejorar calidad (upscale, nitidez, iluminación)
+   * Quitar objetos (selección visual + eliminación)
+   * Añadir texto (con fuentes y estilos)
+   * Editar imagen existente
+
+
+2. 🎬 Video
+
+
+   * Crear video desde texto (usando Veo)
+   * Animar imagen existente (dar movimiento a una foto)
+   * Cortar / recortar clips
+   * Añadir subtítulos automáticos
+   * Formatos: 9:16 (Stories/TikTok), 16:9, 1:1
+
+
+3. 🎵 Audio
+
+
+   * Voz en off desde texto (TTS multi-idioma, varias voces)
+   * Música de fondo generada
+   * Efectos de sonido
+   * Mezcla simple de pistas
+
+
+4. ✨ Creador multimodal (flujo combinado)
+
+
+   * El usuario escribe un guion o idea
+   * La app genera: imágenes + voz en off + música + video final montado
+   * Resultado: pieza lista para publicar
+   * Este es el modo estrella para agencias
+
+
+Cada pilar tiene su propio sub-panel con las herramientas listadas. Las cuatro capacidades se pueden usar sin marca (modo rápido) o dentro del espacio de una marca (con estilo aplicado automáticamente).
+SECCIÓN B — "🏢 Marcas trabajadas"
+Grid de tarjetas de marca. Cada tarjeta muestra:
+
+
+* Logo de la marca (subido por el usuario)
+* Nombre
+* Industria
+* Fondo con gradiente de los colores corporativos
+* Contador: "X imágenes · Y videos · Z audios"
+* Última actividad
+
+
+Tarjeta especial al final: "+ Añadir nueva marca" → lleva a la Pantalla 3 (Gestor de marca).
+
+
+Cada tarjeta tiene un menú contextual (⋮) con: Editar, Duplicar, Exportar Brand Kit, Eliminar.
+
+
+________________
+
+
+PANTALLA 2: ESPACIO DE TRABAJO DE MARCA
+Cuando el usuario entra en una marca, toda la interfaz se adapta a los colores y tipografía de esa marca (header, botones, acentos, fondos).
+
+
+Header superior:
+
+
+* Botón "← Volver"
+* Logo de la marca + nombre
+* Botón "⚙️ Editar marca" (lleva a Pantalla 3 con la marca precargada)
+
+
+Contenido en pestañas o layout unificado:
+
+
+1. 🎨 Imagen — todas las herramientas de imagen con estilo de marca aplicado automáticamente
+2. 🎬 Video — todas las herramientas de video con estilo de marca
+3. 🎵 Audio — voz, música y efectos (voz configurable por marca: idioma, tono)
+4. ✨ Multimodal — creador de pieza completa con identidad de la marca
+5. 🖼️ Galería de marca — todo el contenido generado (imagen, video, audio), con filtros por tipo, fecha, formato. Descarga individual o masiva.
+6. 📋 Historial de trabajos — registro de todas las acciones realizadas para esta marca
+7. ⚙️ Brand Kit — ficha completa de la marca (ver Pantalla 3)
+
+
+Aplicación automática del Brand Kit: cuando el usuario genera cualquier pieza dentro del espacio de marca, la app añade al prompt (sin que el usuario lo tenga que escribir): paleta, tipografía, guía de estilo, tono visual, voces preferidas (para audio), etc.
+
+
+________________
+
+
+PANTALLA 3: GESTOR DE MARCA (AÑADIR / EDITAR)
+Ésta es la pantalla crítica que hace la app profesional. Debe ser un formulario guiado por pasos, visual y claro.
+Paso 1 — Datos básicos
+* Nombre de la marca
+* Industria / sector
+* Descripción breve (qué hace la marca)
+* Público objetivo
+Paso 2 — Logo
+* Zona de subida (drag & drop + click)
+* Formatos aceptados: PNG, SVG, JPG
+* Previsualización sobre fondos claro y oscuro
+* Al subir el logo, el sistema extrae automáticamente los 3–5 colores dominantes (usando análisis de píxeles en canvas, algoritmo de cuantización tipo median cut o k-means). Los muestra como paleta sugerida que el usuario puede aceptar, ajustar o reemplazar.
+Paso 3 — Paleta de colores
+* Paleta sugerida desde el logo (editable)
+* El usuario puede añadir/quitar colores (color picker + hex)
+* Campos: Color primario, secundario, acento, fondo claro, fondo oscuro
+* Mínimo 2 colores, máximo 6
+Paso 4 — Tipografía
+* Selector de fuente para títulos (desde Google Fonts u otras)
+* Selector de fuente para cuerpo
+* Ejemplo de texto en vivo con las fuentes seleccionadas
+* Opción "Sin preferencia — que la IA decida"
+Paso 5 — Estilo visual (lo más importante)
+Tres vías de entrada combinables:
+
+
+5a. Descripción por texto
+
+
+* Campo libre donde el usuario describe el estilo: tono, atmósfera, valores, palabras clave
+* Ejemplo: "Elegante, minimalista, profesional, lujoso, espacios amplios con luz natural"
+
+
+5b. Imágenes de referencia (moodboard)
+
+
+* Zona para subir entre 3 y 10 imágenes que representen el estilo deseado
+* Al pulsar "Analizar referencias", la app llama a Gemini con las imágenes y le pide: "Describe en detalle el estilo visual común de estas imágenes: paleta ampliada, iluminación, composición, atmósfera, texturas, tono emocional, tipo de sujetos. Devuelve una guía de estilo en texto reutilizable como prompt."
+* El resultado se muestra en un campo editable para que el usuario lo ajuste
+
+
+5c. Chat de refinamiento
+
+
+* Pequeño chat al final del paso donde el usuario puede decir: "hazlo más cálido", "menos saturado", "añade toques vintage"
+* Cada mensaje actualiza la guía de estilo generada
+
+
+Resultado del paso 5: un bloque de texto llamado "Guía de estilo" que será añadida automáticamente a todos los prompts de imagen y video de esta marca.
+Paso 6 — Audio (opcional)
+* Idioma preferido para voz en off
+* Tono de voz (profesional, cercano, enérgico, calmado…)
+* Tipo de música preferida (géneros, BPM orientativo)
+Paso 7 — Revisión y guardado
+* Resumen visual completo del Brand Kit
+* Previsualización: cómo se verá una tarjeta de marca y un ejemplo de imagen generada
+* Botón "Guardar marca"
+
+
+________________
+
+
+ESTRUCTURA DE DATOS (localStorage)
+brands_list: [
+
+
+  {
+
+
+    id: "uuid",
+
+
+    name: "Gaos Reforma",
+
+
+    industry: "Reforma y diseño interior",
+
+
+    description: "...",
+
+
+    audience: "...",
+
+
+    logo: "data:image/png;base64,...",
+
+
+    colors: {
+
+
+      primary: "#8B2E2E",
+
+
+      secondary: "#2D1414",
+
+
+      accent: "#FFFFFF",
+
+
+      extra: ["#333333", "#CCCCCC"]
+
+
+    },
+
+
+    typography: {
+
+
+      headings: "Bebas Neue",
+
+
+      body: "Montserrat"
+
+
+    },
+
+
+    styleGuide: "Estilo premium y sofisticado, iluminación cálida profesional…",
+
+
+    moodboard: ["data:image/...", "..."],
+
+
+    audio: {
+
+
+      language: "es-ES",
+
+
+      voiceTone: "profesional",
+
+
+      musicStyle: "ambiental cinematográfica"
+
+
+    },
+
+
+    createdAt: "...",
+
+
+    updatedAt: "..."
+
+
+  }
+
+
+]
+
+
+brand_[id]_gallery: [ { type: "image|video|audio", url, prompt, format, createdAt }, ... ]
+
+
+brand_[id]_history: [ { action, details, createdAt }, ... ]
+
+
+________________
+
+
+MARCAS PRECARGADAS DE EJEMPLO
+La app arranca con DOS marcas de ejemplo (el usuario las puede editar o eliminar):
+
+
+1. Gaos Reforma
+
+
+* Industria: Reforma y diseño interior premium
+* Colores: #8B2E2E (burgundy), #2D1414 (negro), #FFFFFF
+* Tipografía: Bebas Neue / Montserrat
+* Guía de estilo: "Estilo premium y sofisticado, iluminación cálida profesional, composición elegante y minimalista, estética de revista de diseño interior de lujo, calidad 4K ultra detallada."
+
+
+2. ToPaquete Logística
+
+
+* Industria: Envíos internacionales Cuba-España
+* Colores: #1B4B72 (azul navy), #E8253A (rojo vivo), #FFFFFF, #FFD700 (dorado)
+* Tipografía: Bold sans-serif en mayúsculas
+* Guía de estilo: "Estilo vibrante y tropical, ambiente caribeño lleno de vida, iluminación soleada intensa, composición dinámica y emocional, sensación de rapidez y confianza, calidad 4K fotorrealista."
+
+
+________________
+
+
+ESPECIFICACIONES TÉCNICAS
+* Frontend: HTML5 + CSS3 + JavaScript (o React si AI Studio lo prefiere)
+* APIs de Google:
+   * Imagen: Gemini 2.5 Flash Image (también conocido como Nano Banana) para generación y edición
+   * Video: Veo (el modelo de video de Google disponible)
+   * Audio: API de Text-to-Speech de Google + modelos de generación de audio disponibles
+   * Análisis de imagen (moodboard y extracción de estilo): Gemini multimodal
+* Extracción de colores del logo: JavaScript puro con canvas (algoritmo tipo median cut o librería ligera tipo ColorThief)
+* Almacenamiento: localStorage con estructura separada por marca
+* Sin backend
+* Responsive: móvil (single column) + escritorio (grids multi-columna)
+
+
+________________
+
+
+UX / DISEÑO VISUAL
+* Diseño profesional, minimalista, moderno — estética tipo Linear, Notion, Figma
+* Mucho espacio en blanco, jerarquía tipográfica clara
+* Transiciones suaves entre pantallas (fade + slide)
+* Feedback inmediato: loading states, progress bars, toasts de éxito/error
+* Dentro del espacio de una marca, los colores de esa marca dominan sutilmente (acentos, bordes, botones primarios) sin saturar
+* Iconografía consistente (Lucide, Heroicons o similar)
+* Modo claro por defecto, opción modo oscuro
+
+
+________________
+
+
+FLUJOS DE USO ESPERADOS
+Flujo 1 — Añadir una marca nueva (caso de agencia con cliente nuevo):
+
+
+Home → "+ Añadir nueva marca" → Subo logo → Colores detectados automáticamente → Ajusto 1 color → Defino tipografía → Describo estilo en texto y subo 5 fotos de referencia → Click "Analizar referencias" → La app genera una guía de estilo → Edito un detalle → Guardo → La marca ya está disponible en la home.
+
+
+Flujo 2 — Generar pieza rápida sin marca:
+
+
+Home → "🎨 Imagen" → Crear desde texto → Genero → Descargo.
+
+
+Flujo 3 — Trabajo profesional para una marca:
+
+
+Home → Click marca "Gaos" → Interfaz se tiñe de burgundy → Click "✨ Multimodal" → Escribo guion: "Reforma integral en piso de 90m² en Chamberí, antes y después" → La app genera: imágenes del antes/después con estilo Gaos + voz en off profesional en español + música ambiental + monta video vertical de 30s → Descargo → Todo guardado en galería de Gaos.
+
+
+Flujo 4 — Editar Brand Kit existente:
+
+
+Entro a espacio de ToPaquete → "⚙️ Editar marca" → Actualizo un color → Guardo → Todos los contenidos futuros usan el nuevo color.
+
+
+________________
+
+
+CRITERIOS DE ÉXITO
+La app está bien construida si:
+
+
+* ✅ Una persona sin conocimientos técnicos puede añadir una marca nueva en menos de 5 minutos
+* ✅ Los colores se detectan automáticamente al subir el logo
+* ✅ La IA genera una guía de estilo útil a partir de las imágenes de referencia
+* ✅ Imagen, video y audio funcionan por separado Y combinados
+* ✅ Cada marca mantiene su galería e historial totalmente separados
+* ✅ La interfaz en móvil es tan usable como en escritorio
+* ✅ Ninguna marca está hardcoded — todas son editables
+
+
+________________
+
+
+FIN DEL PROMPT

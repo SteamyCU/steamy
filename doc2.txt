@@ -1,0 +1,731 @@
+PROMPT MAESTRO PARA GOOGLE AI STUDIO — v3
+Plataforma de Marketing Multimodal Premium — Creator Studio Pro
+ORGANIZACIÓN DE SUBIDA:
+
+
+Opción A (recomendada si AI Studio lo acepta entero): Pega todo el contenido entre "INICIO DEL PROMPT" y "FIN DEL PROMPT" de una sola vez.
+
+
+Opción B (si AI Studio pierde detalle o se satura): Súbelo en 3 tandas en este orden exacto, pidiendo a AI Studio que construya sobre lo anterior:
+
+
+1. Tanda 1 — Diseño + Navegación + Brand Kit (secciones 1 a 5)
+2. Tanda 2 — Módulos de Imagen + Video (secciones 6 a 7)
+3. Tanda 3 — Módulo de Audio + Multimodal + Cierre (secciones 8 a 10)
+
+
+Siempre en español. Todas las marcas se crean desde la interfaz, ninguna hardcoded.
+
+
+________________
+
+
+INICIO DEL PROMPT
+Construye una aplicación web premium de marketing multimodal llamada "Creator Studio Pro", pensada para agencias y creadores de contenido profesional. Es una plataforma SaaS de pago con gestión completa de marcas (Brand Kits auto-configurables) y tres módulos enlazados: Imagen, Video y Audio, más un Creador Multimodal que combina los tres.
+
+
+Toda la interfaz en español. Estética exclusiva, moderna, refinada, al nivel de herramientas como ElevenLabs, Linear, Figma o Runway. Nada debe parecer una demo amateur — debe sentirse como un producto listo para cobrarse por suscripción.
+
+
+________________
+
+
+1. FILOSOFÍA DE PRODUCTO
+* Estética premium SaaS: minimalista, sofisticada, pulida. Aspecto de herramienta de pago de alto nivel.
+* Jerarquía visual impecable: espaciado generoso, tipografía cuidada, microinteracciones suaves.
+* Simple al principio, avanzado bajo demanda: modo "Rápido" y modo "Avanzado" en todos los módulos. Controles avanzados ocultos en acordeones, desplegables y subdesplegables.
+* Tooltips profesionales en cada parámetro complejo, explicando qué hace.
+* Modo claro y modo oscuro disponibles (oscuro por defecto para estética premium).
+* El usuario es dueño de sus marcas: añadir, editar y eliminar desde la interfaz, sin tocar código.
+* Tres capacidades enlazadas: imagen, video y audio trabajan juntas, no por separado.
+
+
+________________
+
+
+2. SISTEMA DE DISEÑO
+Paleta base (interfaz)
+* Modo oscuro (default): fondo #0A0A0B, superficies #141416, bordes sutiles #26262A, texto principal #F5F5F7, texto secundario #8A8A90, acento primario #7C5CFF (violeta premium), acento éxito #10B981, acento peligro #EF4444
+* Modo claro: fondo #FAFAFA, superficies #FFFFFF, bordes #E5E5E7, texto principal #09090B, texto secundario #6E6E76, acento primario #6D4EF2
+Tipografía
+* Títulos: Inter / SF Pro Display / Geist (weights 600–700)
+* Cuerpo: Inter / Geist (weights 400–500)
+* Monoespaciada para valores técnicos: JetBrains Mono / Geist Mono
+Componentes de diseño
+* Botones con estados claros (hover, active, focus, disabled)
+* Inputs con bordes sutiles, focus ring del color de acento
+* Cards con border radius 12–16px, sombras muy sutiles
+* Sliders premium (tipo ElevenLabs) con track fino, thumb circular, valor visible al arrastrar
+* Toggles elegantes, no switches genéricos de Bootstrap
+* Modales con backdrop blur
+* Tooltips con delay suave y animación fade
+* Toasts discretos en esquina inferior derecha
+* Skeleton loaders (no spinners genéricos)
+* Scrollbars custom finas
+Microinteracciones
+* Transiciones suaves (200–300ms, ease-out)
+* Hover states con ligera elevación o cambio de borde
+* Animaciones de entrada escalonadas (staggered) en listas
+* Feedback háptico visual: pulsos suaves en acciones importantes
+
+
+________________
+
+
+3. ARQUITECTURA DE NAVEGACIÓN (LAYOUT SAAS)
+Layout de 3 columnas visible en todas las pantallas principales:
+Sidebar izquierda (ancho fijo ~240px, colapsable a 64px)
+Contenido (con iconos Lucide o similar):
+
+
+* 🏠 Inicio
+* 🏢 Marcas
+* ✂️ — separador —
+* 🎨 Imagen
+* 🎬 Video
+* 🎵 Audio
+* ✨ Multimodal
+* ✂️ — separador —
+* 🖼️ Biblioteca (galería global)
+* 📋 Historial
+* ⚙️ Ajustes
+
+
+Parte inferior del sidebar:
+
+
+* Selector de marca activa (muestra el logo y nombre de la marca seleccionada, click para cambiar rápidamente)
+* Botón de modo claro/oscuro
+* Avatar del usuario + menú
+Zona central (flexible, máxima)
+* Workspace del módulo activo
+* Header con breadcrumb: Marca > Módulo > Acción
+* Botón prominente de acción principal arriba a la derecha
+* Contenido del módulo (editor, lienzo, textarea, etc.)
+Panel derecho (ancho ~340px, colapsable)
+* Configuración contextual del módulo activo
+* Toggle "Rápido / Avanzado" arriba del panel
+* Acordeones agrupando controles por categoría
+* En modo "Rápido": solo controles esenciales visibles
+* En modo "Avanzado": todos los controles disponibles
+
+
+________________
+
+
+4. PANTALLA: INICIO
+Header central: saludo personalizado ("Buenos días, [Usuario]") + resumen rápido de actividad.
+Bloque 1 — Actividades principales
+Cuatro tarjetas grandes en grid 2×2 (o 4×1 en pantallas anchas), con hover elegante:
+
+
+1. 🎨 Imagen — "Crear, editar y refinar imágenes con estilo de marca"
+2. 🎬 Video — "Generar y animar video profesional"
+3. 🎵 Audio — "Voces premium, música y efectos"
+4. ✨ Multimodal — "Piezas completas: imagen + voz + video en un solo flujo"
+
+
+Cada tarjeta incluye icono grande, título, descripción corta y un "stat" discreto (ej: "42 generadas esta semana").
+Bloque 2 — Marcas trabajadas
+Título: "Tus marcas" · Botón "+ Nueva marca" a la derecha.
+
+
+Grid de tarjetas premium de marca:
+
+
+* Logo grande de la marca
+* Fondo con gradiente sutil de los colores corporativos
+* Nombre + industria
+* Stats: imágenes / videos / audios generados
+* Última actividad (ej: "hace 2 horas")
+* Menú contextual ⋮ (editar, duplicar, exportar Brand Kit, eliminar)
+
+
+Al final, tarjeta punteada: "+ Añadir nueva marca" que abre el Gestor de marca.
+Bloque 3 — Trabajos recientes
+Lista horizontal scrollable con los últimos 10 trabajos generados (imagen, video o audio), mostrando thumbnail, marca, tipo y fecha. Click = abre el archivo en su módulo correspondiente.
+
+
+________________
+
+
+5. GESTOR DE MARCA (AÑADIR / EDITAR BRAND KIT)
+Pantalla modal amplia o full-page con flujo en pasos. Barra de progreso superior. El usuario puede saltar entre pasos libremente.
+Paso 1 — Identidad básica
+* Nombre de la marca (obligatorio)
+* Industria / sector (selector con búsqueda)
+* Descripción breve
+* Público objetivo
+* Valores de marca (tags)
+Paso 2 — Logo
+* Zona de subida drag & drop premium
+* Formatos: PNG, SVG, JPG, WebP
+* Preview del logo sobre fondos claro y oscuro lado a lado
+* Extracción automática de colores: al subir, JS analiza el logo (canvas + algoritmo median cut o ColorThief) y extrae paleta de 3–6 colores dominantes, mostrada como chips al instante
+* Opción "Volver a analizar" / "Usar paleta manual"
+Paso 3 — Paleta de colores
+* Paleta sugerida (editable)
+* Slots: Primario · Secundario · Acento · Fondo claro · Fondo oscuro · Extra
+* Cada slot con color picker + input HEX
+* Botón "Añadir color" (hasta 8)
+* Preview en vivo: cómo se verán los botones y tarjetas con esa paleta
+Paso 4 — Tipografía
+* Selector de fuente para títulos (Google Fonts con búsqueda + preview)
+* Selector para cuerpo
+* Opción "Sin preferencia — que la IA decida"
+* Preview en vivo con texto real
+Paso 5 — Estilo visual (el paso más importante)
+Tres vías combinables con tabs premium:
+
+
+Vía A — Descripción por texto Textarea grande con placeholder inteligente y sugerencias: tono, atmósfera, palabras clave, valores visuales.
+
+
+Vía B — Moodboard de referencia
+
+
+* Subir entre 3 y 10 imágenes que representen el estilo deseado
+* Grid visual elegante
+* Botón "✨ Analizar referencias" → llama a Gemini multimodal con las imágenes y prompt interno:
+
+
+"Analiza estas imágenes como experto en dirección de arte. Describe en detalle el estilo visual común: paleta ampliada, iluminación, composición, atmósfera, texturas, tono emocional, tipo de sujetos, referencias estéticas. Devuelve una guía de estilo reutilizable como prompt para generación de imagen y video."
+
+
+* El resultado se muestra en un bloque editable con formato markdown
+
+
+Vía C — Chat de refinamiento
+
+
+* Chat lateral tras generar la guía de estilo
+* El usuario ajusta con lenguaje natural: "hazlo más cálido", "menos saturado", "añade toques vintage"
+* Cada mensaje refina la guía de estilo
+
+
+Resultado final del paso: un bloque "Guía de estilo" editable que se inyectará automáticamente en cada generación de imagen/video de esta marca.
+Paso 6 — Audio & voz de marca
+* Idioma principal (selector con banderas)
+* Voz preferida (elegir entre las 12 voces premium o crear voz personalizada — ver Módulo Audio)
+* Acento de marca
+* Tono de voz (profesional, cercano, enérgico, calmado, etc.)
+* Estilo de música preferido (géneros, BPM orientativo, mood)
+Paso 7 — Revisión y guardado
+* Resumen visual completo del Brand Kit en formato card premium
+* Preview: ejemplo de imagen, video thumbnail y forma de onda de audio generados con esta marca
+* Botones: "Guardar" · "Guardar y generar ejemplo" · "Descartar"
+
+
+________________
+
+
+6. MÓDULO: IMAGEN
+Layout (dentro del layout SaaS de 3 columnas)
+Zona central:
+
+
+* Breadcrumb: [Marca] > Imagen > [Acción]
+* Tabs superiores: Crear · Mejorar · Editar · Quitar objetos · Añadir texto
+* Zona principal: prompt textarea o canvas de edición
+* Botón principal: "Generar" (grande, color de acento)
+* Botón secundario: "Previsualizar"
+* Debajo: galería de resultados con opciones (descargar, guardar, variar, editar)
+
+
+Panel derecho — Configuración:
+
+
+Toggle Rápido / Avanzado arriba.
+
+
+Modo Rápido:
+
+
+* Formato (Story 9:16, Post 4:5, Cuadrado 1:1, Paisaje 16:9, Pinterest 2:3)
+* Número de variantes (1, 2, 3, 4)
+* Estilo base (preset rápido)
+
+
+Modo Avanzado — acordeones:
+
+
+Acordeón 1: Estilo visual
+
+
+* Estilo predefinido (50+ opciones: fotográfico, cinematográfico, editorial, documental, 3D render, ilustración digital, acuarela, tinta, anime, pixar, claymation, cyberpunk, vaporwave, minimalista japonés, art déco, bauhaus, noir, vintage años 70/80/90, fashion, gastronómico, arquitectónico, producto premium, street photography, analógico 35mm, polaroid, HDR, long exposure…)
+* Mezcla de estilos (hasta 2)
+* Estilo personalizado (textarea)
+
+
+Acordeón 2: Composición
+
+
+* Encuadre (primer plano, plano medio, plano general, gran angular)
+* Punto de vista (frontal, cenital, contrapicado, picado, lateral)
+* Regla de composición (tercios, simetría, leading lines, central, golden ratio)
+* Profundidad de campo (muy bajo/bokeh fuerte — muy alto/todo enfocado)
+
+
+Acordeón 3: Iluminación
+
+
+* Tipo (natural, estudio, cinematográfica, dura, suave, cenital, contraluz, hora dorada, hora azul, neón, vela)
+* Intensidad (slider)
+* Dirección (8 posiciones + central)
+* Temperatura de color (cálida — neutra — fría)
+
+
+Acordeón 4: Color y atmósfera
+
+
+* Paleta (auto de marca / personalizada / monocromática / complementaria / análoga / triádica)
+* Saturación (slider)
+* Contraste (slider)
+* Atmósfera (onírica, realista, etérea, densa, limpia, brumosa)
+
+
+Acordeón 5: Detalle técnico
+
+
+* Resolución (HD, 2K, 4K)
+* Nivel de detalle (slider: minimalista — ultra detallado)
+* Nitidez
+* Textura (suave, media, marcada)
+* Grano de película (none, sutil, moderado, intenso)
+
+
+Acordeón 6: Generación avanzada
+
+
+* Seed (para reproducibilidad)
+* Guidance scale (qué tan fiel al prompt)
+* Número de pasos de generación
+* Prompt negativo (qué NO queremos)
+* Referencia de imagen (subir imagen para condicionar)
+
+
+Acordeón 7: Aplicar Brand Kit
+
+
+* Checkbox "Aplicar estilo de marca" (on por defecto si estás dentro de un espacio de marca)
+* Intensidad de aplicación del Brand Kit (slider: sutil — máximo)
+Sub-módulos
+Mejorar — upscale hasta 4K/8K, restauración, nitidez, iluminación, reducción de ruido. Editar — reemplazar zonas con prompt (inpainting), expandir lienzo (outpainting), cambiar fondo. Quitar objetos — pincel para marcar zonas a eliminar + generación de relleno contextual. Añadir texto — editor de texto visual con tipografías del Brand Kit, múltiples capas, sombras, outlines, rotación, alineación, degradados, logo overlay.
+Presets rápidos de imagen
+Botones de acceso rápido que aplican config completa:
+
+
+* 📸 Post Instagram · 🎞️ Story · 🛒 Producto e-commerce · 🏠 Interiorismo · 🍽️ Gastronomía · 👗 Moda editorial · 📰 Noticia / blog · 🎬 Thumbnail YouTube · 📌 Pinterest · 🏢 Corporativo · ✨ Lujo / Premium
+
+
+________________
+
+
+7. MÓDULO: VIDEO
+Layout
+Zona central:
+
+
+* Breadcrumb: [Marca] > Video > [Acción]
+* Tabs: Crear desde texto · Animar imagen · Editar · Subtítulos
+* Prompt textarea o timeline según acción
+* Preview de video con reproductor premium
+* Botón "Generar video" (con aviso discreto de tiempo estimado)
+
+
+Panel derecho — Configuración:
+
+
+Toggle Rápido / Avanzado.
+
+
+Modo Rápido:
+
+
+* Formato (9:16 Stories/TikTok, 16:9 YouTube, 1:1 Feed, 4:5 Post)
+* Duración (4s, 8s, 15s, 30s)
+* Estilo base
+
+
+Modo Avanzado — acordeones:
+
+
+Acordeón 1: Estilo cinematográfico
+
+
+* Género (cinemático, documental, publicitario, social, musical, lifestyle, corporativo, fashion, producto, tutorial, ASMR visual)
+* Look (Hollywood, indie europeo, anime, animación 2D/3D, stop motion, found footage, Super 8)
+* Inspiración por director (estilos: Wes Anderson, Villeneuve, Nolan, etc. — opcional)
+
+
+Acordeón 2: Cámara
+
+
+* Movimiento (estática, dolly in, dolly out, pan, tilt, orbital, tracking, mano alzada, dron, gimbal)
+* Intensidad del movimiento (slider)
+* Velocidad del movimiento (lenta — rápida)
+* Tipo de lente (gran angular, normal, teleobjetivo, fisheye, anamórfico)
+* Profundidad de campo
+
+
+Acordeón 3: Iluminación y color
+
+
+* Mismo bloque que en imagen
+* Grading / LUT (natural, warm, teal & orange, bleach bypass, desaturado, high contrast, pastel)
+
+
+Acordeón 4: Ritmo y edición
+
+
+* Ritmo de cortes (largo, medio, corto, frenético)
+* Transiciones (corte limpio, disolvencia, match cut, whip pan)
+* Cámara lenta / rápido (slider con % de velocidad)
+
+
+Acordeón 5: Sujetos y acción
+
+
+* Descripción detallada del sujeto
+* Acción principal
+* Acción secundaria
+* Entorno
+
+
+Acordeón 6: Audio del video
+
+
+* Generar audio automático (on/off)
+* Música de fondo (estilo, mood, BPM)
+* Voz en off (toggle + va al módulo audio)
+* Efectos de sonido
+
+
+Acordeón 7: Avanzado
+
+
+* Seed
+* Duración exacta en segundos
+* FPS (24, 30, 60)
+* Referencia de video (subir clip corto)
+* Modelo de video a usar (Veo u otro disponible)
+* Aplicar Brand Kit (intensidad)
+Presets rápidos de video
+* 🎬 Reels Instagram · 🎵 TikTok · 📹 YouTube Shorts · 📺 Anuncio 15s · 🏢 Corporativo · 🛒 Demo de producto · 📖 Storytelling · 🎞️ Tráiler cinemático · 🏨 Lifestyle · 👗 Fashion reel
+
+
+________________
+
+
+8. MÓDULO: AUDIO (NIVEL ELEVENLABS PREMIUM)
+Layout
+Sidebar izquierda (contextual dentro del módulo audio):
+
+
+* Generar voz
+* Biblioteca de voces
+* Historial
+* Presets
+* Ajustes de audio
+
+
+Zona central — editor de voz:
+
+
+* Textarea grande (texto a convertir), contador de caracteres
+* Chips visuales dentro del texto para etiquetas especiales: [pausa] [risa] [grito] [susurro] [énfasis] [lento] [rápido] [serio] [alegre] [misterio] [respira] [silencio] [emocionado] [llanto] — el usuario puede insertarlas con atajos
+* Botón principal: "Generar audio"
+* Botón secundario: "Previsualizar" (muestra un fragmento corto rápido)
+* Reproductor premium con forma de onda (waveform) interactiva, controles de tiempo, velocidad de reproducción
+* Descarga (MP3, WAV, OGG)
+* Botón "Guardar como preset"
+
+
+Panel derecho — Configuración de voz:
+
+
+Toggle Rápido / Avanzado.
+
+
+Modo Rápido:
+
+
+* Voz (selector visual)
+* Acento (selector rápido)
+* Estilo (dropdown)
+* Velocidad (slider)
+
+
+Modo Avanzado — acordeones densos:
+
+
+Acordeón 1: Voz Selector visual con las 12 voces premium predefinidas (6 masculinas + 6 femeninas), cada una con:
+
+
+* Nombre
+* Mini avatar abstracto generado
+* Género · edad aparente · tono base
+* Uso recomendado
+* Etiqueta descriptiva ("documental", "cercana", "corporativa", "cinematográfica", "narrativa", "juvenil", "autoridad", "cálida", "íntima", "enérgica", "elegante", "neutra")
+* Botón "▶ Escuchar demo"
+* Botón "Usar esta voz"
+
+
+Opción "Crear voz personalizada": textarea libre para describir la voz deseada (tono, edad, textura, intención, carácter, energía, cercanía, elegancia).
+
+
+Acordeón 2: Acento Selector multinivel: país principal + subacento/región en subdesplegable. Listado completo:
+
+
+* España: castellano neutro · madrileño · andaluz suave · andaluz marcado · sevillano · gaditano suave · norteño · gallego suavizado · valenciano castellanizado · canario
+* México: neutro · capitalino · norteño · jalisciense · yucateco suave
+* Argentina: porteño · neutro argentino · cordobés suave · rioplatense marcado
+* Colombia: bogotano · paisa · caleño suave · caribe colombiano
+* Chile: neutro chileno · chileno marcado
+* Perú: limeño · peruano neutro
+* Venezuela: caraqueño · venezolano neutro
+* Uruguay: rioplatense uruguayo
+* Estados Unidos hispano: latino neutro · spanglish suave
+* Centroamérica: costarricense suave · guatemalteco neutro
+* Caribe: cubano suave · dominicano suave · puertorriqueño suave
+
+
+Opción "Acento personalizado" con textarea para describir exactamente cómo debe sonar.
+
+
+Acordeón 3: Estilo Selector con estilos amplios (no solo los básicos): natural · conversacional · cercano · cálido · profesional · corporativo · premium · inspirador · emocional · íntimo · serio · elegante · storyteller · narración documental · narración cinematográfica · anuncio publicitario · venta persuasiva · tutorial claro · educativo · divulgativo · podcast · entrevista · presentador · radio nocturna · ASMR · susurro · relajación/meditación · épico · dramático · tráiler · juvenil · energético · sensual suave · amigable · humor ligero · infantil narrativo · autoridad experta · atención al cliente · lujo/marca premium
+
+
+Opción "Estilo personalizado" + combinar 2 estilos (ej: profesional + cálido, premium + persuasivo, ASMR + íntimo, documental + emocional).
+
+
+Acordeón 4: Emoción Selectores específicos (pueden combinarse con pesos): alegría · tristeza · calma · empatía · entusiasmo · tensión · misterio · ternura · autoridad · sensualidad suave · urgencia · serenidad
+
+
+Acordeón 5: Interpretación (sliders finos premium)
+
+
+* Velocidad
+* Tono grave ↔ agudo (rango amplio)
+* Estabilidad
+* Expresividad
+* Claridad / dicción
+* Energía
+* Intensidad emocional
+* Dramatismo
+* Formalidad
+* Naturalidad
+* Cercanía al micrófono
+* Cantidad de respiraciones
+* Duración de pausas
+* Énfasis de palabras clave
+* Variación melódica
+* Consistencia de la voz
+
+
+Acordeón 6: Avanzado técnico
+
+
+* Pronunciación personalizada (diccionario con palabra + fonética)
+* Diccionario fonético (importar/exportar)
+* Énfasis por palabra o frase (seleccionar en el texto y aplicar)
+* Normalización de volumen
+* Protección de consistencia (mantener timbre estable en audios largos)
+* Interpretación guiada por intención (textarea: "léelo como si estuvieras contando un secreto")
+* Curva emocional del fragmento (editor visual: emoción X en segundo Y)
+* Inicio suave / cierre suave (toggles)
+* Sonrisa en voz (slider)
+* Voz más aterciopelada ↔ más brillante
+* Grado de realismo vs estilo (slider)
+Biblioteca de voces
+Vista grid/lista con tarjetas premium. Filtros superiores:
+
+
+* Género · Edad · Acento · Estilo · Uso recomendado
+* Buscador con autocompletado
+* Cada tarjeta: avatar, nombre, descripción, ▶ demo, botón "Usar esta voz", botón "Guardar en favoritas"
+Presets rápidos de audio
+Chips en la parte superior del módulo: 🎬 YouTube · 📖 Narración · 📚 Audiolibro · 📢 Anuncio · 🎭 Storytelling · 🧘 Meditación · 😌 ASMR · 🎙️ Podcast · 📞 Soporte al cliente · ✨ Marca premium
+Historial de audio
+Tarjetas premium mostrando:
+
+
+* Nombre del audio
+* Voz usada · Acento · Estilo · Fecha · Duración
+* Preview de waveform
+* Acciones: ▶ reproducir · 📋 duplicar ajustes · ⬇️ descargar · 🗑️ eliminar
+
+
+________________
+
+
+9. MÓDULO: MULTIMODAL (EL CREADOR COMPLETO)
+Flujo premium en pasos para generar piezas completas que integran los tres módulos:
+
+
+Paso 1 — Idea
+
+
+* Textarea grande: describe la pieza que quieres
+* Presets: "Reel de venta", "Tráiler corto", "Tutorial 30s", "Anuncio premium", "Testimonio", "Story cinemática"
+
+
+Paso 2 — Guion
+
+
+* La IA genera un guion estructurado (escenas con visual + voz en off + música sugerida)
+* El usuario edita cada escena libremente
+* Duración total estimada
+
+
+Paso 3 — Producción simultánea
+
+
+* La app ejecuta en paralelo: generación de imágenes/video + voz en off + música + efectos
+* Progreso visible de cada componente
+
+
+Paso 4 — Edición y montaje
+
+
+* Timeline horizontal con las escenas
+* Drag & drop para reordenar
+* Ajustar duración de cada escena
+* Cambiar o regenerar componentes individuales
+
+
+Paso 5 — Exportar
+
+
+* Formato final (9:16, 16:9, 1:1)
+* Calidad (HD, 4K)
+* Con/sin subtítulos automáticos
+* Descargar video final
+* Guardar en galería de la marca
+
+
+Este módulo aplica el Brand Kit completo: guía de estilo visual + voz corporativa + música preferida + acento + tono.
+
+
+________________
+
+
+10. CIERRE — ASPECTOS TRANSVERSALES
+Biblioteca global
+Acceso desde sidebar. Galería unificada de TODO el contenido generado (imagen, video, audio). Filtros:
+
+
+* Marca · Tipo · Formato · Fecha · Búsqueda por prompt
+Historial global
+Registro cronológico de todas las acciones. Permite duplicar ajustes exactos de un trabajo pasado.
+Ajustes
+* Perfil del usuario
+* API keys (Gemini, Veo, otros)
+* Preferencias de idioma
+* Exportar / importar Brand Kits (JSON)
+* Limpiar datos
+* Modo claro/oscuro
+Estructura de datos (localStorage)
+brands_list: [
+
+
+  {
+
+
+    id, name, industry, description, audience, values,
+
+
+    logo, colors: {primary, secondary, accent, extra},
+
+
+    typography: {headings, body},
+
+
+    styleGuide: "texto generado y editable",
+
+
+    moodboard: [imágenes],
+
+
+    audio: {language, preferredVoiceId, accent, voiceTone, musicStyle, bpm},
+
+
+    createdAt, updatedAt
+
+
+  }
+
+
+]
+
+
+brand_[id]_gallery: [
+
+
+  { type: "image|video|audio", url, prompt, config, format, createdAt }
+
+
+]
+
+
+brand_[id]_history: [ { action, details, createdAt } ]
+
+
+user_presets: [ { name, module, config } ]
+
+
+user_custom_voices: [ { name, description, ... } ]
+
+
+user_settings: { theme, language, apiKeys, ... }
+APIs de Google a utilizar
+* Imagen: Gemini 2.5 Flash Image (Nano Banana) para generación y edición
+* Video: Veo (el modelo de video disponible)
+* Audio: API de Text-to-Speech de Google (con las voces premium disponibles); si AI Studio ofrece acceso a un modelo de síntesis de voz expresiva más avanzado, usarlo. Música: modelo de generación de audio disponible
+* Análisis de imagen (moodboard): Gemini multimodal
+* Extracción de colores del logo: JavaScript puro (canvas + median cut / ColorThief)
+Marcas precargadas de ejemplo (editables y eliminables)
+Gaos Reforma — Reforma y diseño interior premium
+
+
+* Colores: #8B2E2E, #2D1414, #FFFFFF, #333333
+* Tipografía: Bebas Neue / Montserrat
+* Estilo: premium, sofisticado, minimalista, iluminación cálida profesional, estética revista de diseño interior
+* Voz corporativa: femenina, elegante, cercana, acento castellano neutro
+
+
+ToPaquete Logística — Envíos internacionales Cuba-España
+
+
+* Colores: #1B4B72, #E8253A, #FFFFFF, #FFD700
+* Tipografía: bold sans-serif mayúsculas
+* Estilo: vibrante, tropical, emocional, soleado, dinámico, caribeño
+* Voz corporativa: masculina, enérgica, cercana, acento cubano suave
+Criterios de éxito
+La app se considera bien construida si cumple TODOS estos puntos:
+
+
+* ✅ Layout SaaS con sidebar + central + panel derecho en todas las pantallas
+* ✅ Modo claro y oscuro funcionando
+* ✅ Toggle Rápido / Avanzado en Imagen, Video y Audio
+* ✅ Acordeones elegantes organizando los controles avanzados
+* ✅ Tooltips profesionales en cada parámetro técnico
+* ✅ Gestor de marca funcional con extracción automática de colores del logo
+* ✅ Análisis de moodboard con Gemini generando guía de estilo en texto
+* ✅ 12 voces premium predefinidas + creación de voces personalizadas
+* ✅ Selector multinivel de acentos con todos los países listados
+* ✅ Etiquetas especiales dentro del texto del audio funcionales
+* ✅ Galería e historial separados por marca
+* ✅ Creador multimodal funcionando end-to-end
+* ✅ Todas las marcas editables desde la interfaz, ninguna hardcoded
+* ✅ Responsive: usable en móvil y escritorio
+* ✅ Sensación clara de producto SaaS premium listo para cobrarse por suscripción
+
+
+Importante: la app NO debe mostrar todo abierto a la vez. Debe verse limpia, seria y muy cuidada. Mucha profundidad técnica, pero organizada con inteligencia. Cada opción debe ser funcional, no decorativa.
+
+
+________________
+
+
+FIN DEL PROMPT
